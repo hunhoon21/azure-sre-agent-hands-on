@@ -41,15 +41,14 @@ description: 기존 Slack/Grafana/Prometheus 알람 규칙을 AMBA(Azure Monitor
     az bicep build --file "$env:TEMP\migrated-alerts.bicep" --outfile "$env:TEMP\migrated-alerts.json"
     ```
 
-## 4. SRE Agent 연동 방식 결정 및 인시던트 응답 계획(Response Plan) 구성
+## 4. SRE Agent 연동 방식 결정 (Step 3 반영 후 연결)
+
+Step 1에서는 Azure Monitor 경보 규칙과 Action Group 등록까지 완료한다. 실제 SRE Agent 연동은 `apply_sre_agent.py`로 `alert_rca_responder`가 반영된 뒤(Step 3) 아래 두 방식 중 하나를 선택해 연결한다.
 
 - **Native Azure Monitor Incident Platform (프로덕션 기본 권장)**: 별도 토큰 브릿지 없이 Azure Monitor 경보에서 SRE Agent 인시던트 응답 계획을 직접 호출한다.
   1. `https://sre.azure.com` → 좌측 `인시던트(Incidents)` → `Connect an incident platform → Azure Monitor` 연결.
-  2. `Triggers & response plans` → 새 응답 계획 생성:
-     - 매칭 조건: `Severity = Sev 1, Sev 2` (또는 제목 패턴 `[App-DB]`, `alert-app-worker`)
-     - 담당 Subagent: `alert_rca_responder`
-     - 자율성 모드: `Review`
-  3. **중복 조사 방지**: 최초 연결 시 자동 생성되는 기본 `quickstart_handler`는 비활성화·삭제하고, Native Incident Platform 사용 시 Action Group의 HTTP Trigger Webhook을 동시에 켜지 않도록 안내한다.
-  4. **발화 및 RCA 결과 검증 (Step 1-4)**: 실제 경보 발화(또는 임시 임계치 하향/테스트 호출) 후 `https://sre.azure.com` 스레드에서 `alert_rca_responder`의 응답에 **실측 근거 수치, 확정/추정 원인 구분, 즉시 실행 가능한 `az` CLI / `CREATE INDEX` SQL 권고, `Review` 모드 직접 변경 미실행**이 모두 충족되는지 확인한다.
+  2. `Triggers & response plans` → 새 응답 계획 생성(`Severity = Sev 1, Sev 2` 또는 제목 패턴, 담당 Subagent `alert_rca_responder`, 자율성 모드 `Review`).
+  3. **중복 조사 방지**: 최초 연결 시 자동 생성되는 기본 `quickstart_handler`는 비활성화·삭제하고, Native Incident Platform 사용 시 Action Group의 HTTP Trigger Webhook을 동시에 켜지 않는다.
+  4. **발화 및 RCA 결과 검증**: 경보 발화(또는 테스트 트리거) 후 `https://sre.azure.com` 스레드에서 `alert_rca_responder` 응답의 **실측 근거 수치, 확정/추정 원인 구분, 즉시 실행 가능한 `az` CLI / `CREATE INDEX` SQL 권고, `Review` 모드 직접 변경 미실행**을 확인한다.
 - **Action Group Webhook + Logic Apps / Functions 브릿지**: 커스텀 페이로드 가공이나 멀티 채널(Slack + SRE Agent) 팬아웃이 필요할 때 사용하며, 브릿지의 Managed Identity가 `https://azuresre.dev` 대상 ARM Bearer 토큰을 발급해 HTTP Trigger를 호출한다.
 - 경보 생성/수정 시 `403` 오류가 발생하면 `Monitoring Contributor` 역할 부여 명령을 즉시 안내한다.

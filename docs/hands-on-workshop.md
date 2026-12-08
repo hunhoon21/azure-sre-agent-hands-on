@@ -9,9 +9,9 @@ VS Code Copilot Chat에서는 **`sre-hands-on-coach` 단일 에이전트**를 �
 | 단계 | 소요 시간 | 방법 A (Copilot / CLI) | 방법 B (Portal UI) |
 |---|---|---|---|
 | **Step 0. 사전 점검 & 환경 탐색** | 10분 | `sre-hands-on-coach` (`sre-hands-on-guide`) | Azure Portal → `Access control (IAM)` 역할 할당 |
-| **Step 1. Alert 마이그레이션** | 20분 | `sre-hands-on-coach` (`azure-monitor-migration`), `migrate_alerts.py` | Azure Portal → `Alerts` 규칙·Action Group 생성 + `sre.azure.com` Native 연결 |
+| **Step 1. Alert 마이그레이션** | 20분 | `sre-hands-on-coach` (`azure-monitor-migration`), `migrate_alerts.py` | Azure Portal → `Alerts` 규칙·Action Group 생성 |
 | **Step 2. KQL 튜닝 & 도구 반영** | 20분 | `sre-hands-on-coach` (`azure-kusto` + Azure MCP) | Azure Portal → LAW `Logs`에서 KQL 직접 입력·`Run` |
-| **Step 3. SRE Agent 반영 · Subagent 3종 · Instruction 튜닝** | 25분 | `apply_sre_agent.py --dry-run` → 실반영 | `https://sre.azure.com` → `Build + configure` · `자동화` 직접 구성 |
+| **Step 3. SRE Agent 반영 · 응답 계획 연결 · RCA & Subagent 검증** | 25분 | `apply_sre_agent.py --dry-run` → 실반영 | `https://sre.azure.com` → `Build + configure`, `인시던트` 응답 계획 연결·RCA 검증 |
 | **Step 4. 권한·정책·Stop Hook 검증** | 10분 | `tool-access-policy.json` + `stop-validation-hook.py` 단위 테스트 | `https://sre.azure.com` → `도구 → 고급 권한` · `후크` 상태 확인 |
 
 ---
@@ -126,29 +126,7 @@ Native Incident Platform과 Logic Apps 브릿지 중 운영 환경에 맞는 연
    | **Actions** | Select action groups | `ag-sre-ops` |
    | **Details** | Severity / Alert rule name | `2 - Warning` (`Sev2`) / `migrated-legacy-slow-query-burst` |
 
-4. **SRE Agent 인시던트 응답 계획(Response Plan) 생성 (Step 1-3)**:
-   경보 등록 직후 SRE Agent가 자동으로 조사에 착수하도록 인시던트 플랫폼 연결과 응답 계획을 한 세트로 구성합니다.
-   - `https://sre.azure.com` → 대상 에이전트 → 좌측 **`인시던트(Incidents)`** → **`Connect an incident platform → Azure Monitor`**로 플랫폼을 연결합니다.
-   - 같은 화면의 **`Triggers & response plans`** → **새 응답 계획 생성**에서 아래 항목을 입력합니다.
-
-   | 입력 항목 | 설정 값 예시 | 설명 |
-   |---|---|---|
-   | **매칭 조건 (Filter)** | `Severity = Sev 1, Sev 2` *(또는 제목 패턴 `[App-DB]`, `alert-app-worker`)* | 자동 조사를 시작할 경보 심각도 또는 제목 조건 |
-   | **담당 Subagent** | `alert_rca_responder` | 발화 경보 RCA 및 조치 권고를 수행할 전문 Subagent |
-   | **자율성 모드 (Autonomy)** | `Review` | 읽기 조사 후 변경 조치 전 반드시 운영자 승인을 받도록 제한 |
-
-   - **중복 조사 방지 주의사항 2가지**:
-     1. Azure Monitor를 처음 연결할 때 자동 생성되는 기본 **`quickstart_handler`**가 켜져 있으면 새로 만든 커스텀 응답 계획과 함께 이중 실행되므로, 커스텀 응답 계획 생성 후 `quickstart_handler`를 비활성화하거나 삭제합니다.
-     2. **Native Azure Monitor Incident Platform**을 사용하는 경우 Action Group의 **HTTP Trigger Webhook**을 동시에 활성화해 두면 같은 경보가 두 번 조사되므로, 두 연동 방식 중 하나만 선택해 사용합니다.
-
-5. **경보 발화 및 SRE Agent 원인 분석(RCA)·조치 권고 결과 확인 (Step 1-4)**:
-   응답 계획 생성에서 끝내지 않고, 실제 경보 발화부터 SRE Agent 보고서 생성까지 한 세트로 검증합니다.
-   - 부하 생성(`demo-lab/scripts/load_generator.py`), 경보 임계치 임시 하향, 또는 테스트 호출로 경보를 발화시킵니다.
-   - `https://sre.azure.com` → **`인시던트(Incidents)`** 또는 자동 생성된 **채팅 스레드**에서 `alert_rca_responder`가 작성한 보고서에 아래 4가지가 모두 포함되었는지 확인합니다.
-     - **실측 근거 수치**: VM CPU P95, MySQL CPU, Slow Query 지연(초)·스캔 행 수 등 Log Analytics 조회 수치
-     - **확정 / 추정 원인 구분**: 실측 사실과 추정치·미조회 항목(`G-06`)이 분리되어 표기되었는지 여부
-     - **즉시 실행 가능한 조치 권고**: 복사해 바로 검토할 수 있는 `az` CLI 또는 `CREATE INDEX` SQL 명령
-     - **`Review` 모드 안전성**: 에이전트가 리소스를 직접 변경하지 않고 운영자 승인용 권고로만 제시하는지 여부
+*(Step 1은 Azure Monitor에 경보 규칙과 Action Group 등록까지 완료합니다. SRE Agent 인시던트 응답 계획 연결과 발화 RCA 검증은 `alert_rca_responder`가 배포되는 Step 3에서 이어서 진행합니다.)*
 
 ---
 
@@ -243,7 +221,33 @@ SRE Agent 포털(`https://sre.azure.com`)에서 대상 에이전트를 열고 �
 | **Subagents** | `Build + configure → 에이전트 캔버스` | 아래 표 기준에 맞춰 Subagent 3종 생성 및 `tools` · `allowedSkills` 분리 지정 |
 | **Automations** | `자동화(Automation) → + Create` | `Scheduled task`(주간/월간 Cron) 또는 `HTTP trigger` 생성 후 **`Run Now`**로 즉시 실행 테스트 |
 
-### 역할별 전문 Subagent 3종 호출 및 도구·스킬 경계 확인 (`https://sre.azure.com`)
+### 1) Azure Monitor Incident Platform 연결 및 인시던트 응답 계획 생성
+
+`apply_sre_agent.py`(또는 포털 UI)로 `alert_rca_responder` 등 Subagent 3종 반영을 마치면, Step 1에서 등록한 Azure Monitor 경보와 SRE Agent를 연결합니다.
+
+- `https://sre.azure.com` → 대상 에이전트 → 좌측 **`인시던트(Incidents)`** → **`Connect an incident platform → Azure Monitor`**로 플랫폼을 연결합니다.
+- 같은 화면의 **`Triggers & response plans`** → **새 응답 계획 생성**에서 아래 항목을 입력합니다.
+
+| 입력 항목 | 설정 값 예시 | 설명 |
+|---|---|---|
+| **매칭 조건 (Filter)** | `Severity = Sev 1, Sev 2` *(또는 제목 패턴 `[App-DB]`, `alert-app-worker`)* | 자동 조사를 시작할 경보 심각도 또는 제목 조건 |
+| **담당 Subagent** | `alert_rca_responder` | 발화 경보 RCA 및 조치 권고를 수행할 전문 Subagent |
+| **자율성 모드 (Autonomy)** | `Review` | 읽기 조사 후 변경 조치 전 반드시 운영자 승인을 받도록 제한 |
+
+- **중복 조사 방지 주의사항 2가지**:
+  1. Azure Monitor 최초 연결 시 자동 생성되는 기본 **`quickstart_handler`**가 켜져 있으면 새로 만든 커스텀 응답 계획과 함께 이중 실행되므로, 커스텀 응답 계획 생성 후 `quickstart_handler`를 비활성화하거나 삭제합니다.
+  2. **Native Azure Monitor Incident Platform**을 사용하는 경우 Action Group의 **HTTP Trigger Webhook**을 동시에 활성화해 두면 같은 경보가 두 번 조사되므로, 두 연동 방식 중 하나만 선택해 사용합니다.
+
+### 2) 경보 발화 기반 `alert_rca_responder` RCA 및 조치 권고 결과 검증
+
+- 부하 생성(`demo-lab/scripts/load_generator.py`), 경보 임계치 임시 하향, 또는 테스트 트리거 호출로 경보를 발화시킵니다.
+- `https://sre.azure.com` → **`인시던트(Incidents)`** 또는 자동 생성된 **채팅 스레드**에서 `alert_rca_responder`가 작성한 보고서에 아래 4가지가 모두 포함되었는지 확인합니다.
+  - **실측 근거 수치**: VM CPU P95, MySQL CPU, Slow Query 지연(초)·스캔 행 수 등 Log Analytics 조회 수치
+  - **확정 / 추정 원인 구분**: 실측 사실과 추정치·미조회 항목(`G-06`)이 분리되어 표기되었는지 여부
+  - **즉시 실행 가능한 조치 권고**: 복사해 바로 검토할 수 있는 `az` CLI 또는 `CREATE INDEX` SQL 명령
+  - **`Review` 모드 안전성**: 에이전트가 리소스를 직접 변경하지 않고 운영자 승인용 권고로만 제시하는지 여부
+
+### 3) 역할별 전문 Subagent 3종 호출 및 Instruction Before / After 비교 (`https://sre.azure.com`)
 
 VS Code에서는 단일 코치 에이전트(`sre-hands-on-coach`)로 실습했지만, 실제 Azure SRE Agent 런타임에서는 역할별로 최소 도구와 스킬만 부여된 **전문 Subagent 3종**으로 분리되어 동작합니다. SRE Agent 포털 채팅에서 아래 3개 Subagent를 각각 호출해 허용 도구와 응답 구조가 어떻게 다른지 확인합니다.
 

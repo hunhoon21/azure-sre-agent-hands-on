@@ -65,9 +65,9 @@ Windows(PowerShell)와 macOS/Linux(Bash) 모두에서 동일하게 진행할 수
 | 단계 | 사용 에이전트 / 스킬 | 주요 내용 |
 |---|---|---|
 | **Step 0. 사전 점검 · 환경 탐색** | `sre-hands-on-coach` (`sre-hands-on-guide`) | OS·도구(`az`, `npx`, `python`) 점검, Azure MCP로 구독·LAW·기존 SRE Agent 탐색 및 RBAC 확인 |
-| **Step 1. 알람 마이그레이션** | `sre-hands-on-coach` (`azure-monitor-migration`) | 기존 Slack/Grafana 알람 YAML을 AMBA 기준과 대조해 Azure Monitor Alert Bicep으로 변환·배포 (`PyYAML` 필요 시 `pip install -r requirements.txt`) |
+| **Step 1. 알람 마이그레이션** | `sre-hands-on-coach` (`azure-monitor-migration`) | 기존 Slack/Grafana 알람 YAML을 AMBA 기준과 대조해 Azure Monitor Alert Bicep으로 변환 및 경보·Action Group 등록 (`PyYAML` 필요 시 `pip install -r requirements.txt`) |
 | **Step 2. KQL 튜닝** | `sre-hands-on-coach` (`azure-kusto` + Azure MCP) | Azure MCP로 테이블 스키마 확인 후 단일 집계 KQL 작성 및 `sre-agent/tools/`(≤1.2KB) 반영 |
-| **Step 3. SRE Agent 반영 · Subagent 3종 테스트** | `sre-hands-on-coach` (`sre-agent-config-updater`, `apply_sre_agent.py`) | `--dry-run` 검증 후 기존 SRE Agent에 구성 반영, 포털에서 역할별 전문 Subagent 3종 호출 및 Instruction Before/After 비교 |
+| **Step 3. SRE Agent 반영 · 응답 계획 연결 · RCA & Subagent 검증** | `sre-hands-on-coach` (`sre-agent-config-updater`, `apply_sre_agent.py`) | `--dry-run` 검증 후 기존 SRE Agent에 구성 반영, 인시던트 응답 계획 연결·Alert RCA 결과 검증, 전문 Subagent 3종 호출 및 Instruction Before/After 비교 |
 | **Step 4. 정책 · `Stop` Hook 검증** | `sre-hands-on-coach` | `tool-access-policy.json` 쓰기 차단 규칙 확인 및 `stop-validation-hook.py` 통과/거부 검증 |
 
 ### 경로 B — 테스트 환경이 없을 때 바닥부터 샘플 랩 구축 (선택)

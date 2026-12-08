@@ -43,9 +43,9 @@ description: 대화형으로 Azure SRE Agent 핸즈온을 단계별 진행합니
 
 | 시나리오 | 핵심 활동 | 로드할 스킬 / 도구 |
 |---|---|---|
-| **A. 알람 마이그레이션** | 기존 Slack/Grafana 알람 YAML을 AMBA 기준 대조 후 Azure Monitor Bicep + SRE Agent 연동안으로 변환 및 배포 | `azure-monitor-migration`, `azure-observability` |
+| **A. 알람 마이그레이션** | 기존 Slack/Grafana 알람 YAML을 AMBA 기준 대조 후 Azure Monitor Alert Bicep 변환 및 경보·Action Group 등록 | `azure-monitor-migration`, `azure-observability` |
 | **B. KQL 튜닝 및 Slow Query 분석** | Azure MCP로 Log Analytics 스키마 탐색 후 단일 집계 KQL 작성 및 `sre-agent/tools/` 반영 | `azure-kusto`, `azure-diagnostics`, `azure/*` MCP |
-| **C. SRE Agent 구성 반영 및 전문 Subagent 3종 검증** | `sre-agent/` BP 템플릿을 `--dry-run` 검증 후 기존 SRE Agent에 반영하고 포털에서 Subagent 3종(`alert_rca_responder`, `kql_slowquery_analyst`, `capacity_scale_advisor`) 호출·검증 | `sre-agent-config-updater` |
+| **C. SRE Agent 구성 반영 · 응답 계획 연결 · RCA & Subagent 3종 검증** | `sre-agent/` BP 템플릿을 `--dry-run` 검증 후 반영하고, Azure Monitor 인시던트 응답 계획(`alert_rca_responder`) 연결·경보 발화 RCA 결과 및 Subagent 3종 검증 | `sre-agent-config-updater` |
 
 ## Step 3: Instruction 수정 및 Before / After 검증
 
