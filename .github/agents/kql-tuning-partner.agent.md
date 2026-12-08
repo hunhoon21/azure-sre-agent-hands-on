@@ -1,7 +1,7 @@
 ---
 name: kql-tuning-partner
 description: azure-kusto 스킬과 Azure MCP를 활용해 Log Analytics 스키마를 탐색하고, MySQL Slow Query·VM CPU·메트릭 KQL을 단일 집계 쿼리로 최적화한 뒤 sre-agent/ 도구 및 스킬 템플릿에 반영한다.
-tools: ['read', 'search', 'edit', 'azure']
+tools: ['read', 'search', 'edit', 'runInTerminal', 'azure/*']
 ---
 
 # KQL Tuning Partner Agent

@@ -1,7 +1,7 @@
 ---
 name: monitor-migrator
 description: 기존 Slack/Grafana/Prometheus 알람 규칙을 AMBA(Azure Monitor Baseline Alerts) 기준과 대조해 Azure Monitor Alert Bicep(Metric/Log/Prometheus Rule Group)과 SRE Agent 연동안으로 변환한다.
-tools: ['read', 'search', 'edit', 'runInTerminal']
+tools: ['read', 'search', 'edit', 'runInTerminal', 'azure/*']
 ---
 
 # Monitor Migrator Agent

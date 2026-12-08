@@ -1,7 +1,7 @@
 ---
 name: sre-hands-on-coach
 description: 대화형으로 Azure SRE Agent 핸즈온 전체 흐름(사전 점검, 기존 환경 분석, Instruction·Skill·Subagent 튜닝, Before/After 검증)을 코칭한다.
-tools: ['read', 'search', 'edit', 'runInTerminal', 'azure']
+tools: ['read', 'search', 'edit', 'runInTerminal', 'azure/*']
 ---
 
 # SRE Hands-On Coach Agent

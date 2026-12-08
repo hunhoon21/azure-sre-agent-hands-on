@@ -100,6 +100,11 @@ VS Code GitHub Copilot Agent가 구독 내 Azure 리소스·Log Analytics Worksp
 2. `.vscode/mcp.json`의 `azure` 서버를 시작(신뢰 승인)합니다.
 3. Copilot Chat에서 `sre-hands-on-coach` 또는 `kql-tuning-partner`를 선택한 뒤 `"내 구독의 리소스 그룹과 Log Analytics Workspace 목록을 조회해줘"`로 연결을 확인합니다.
 
+### 트러블슈팅: Azure MCP가 실행 중인데 커스텀 에이전트에 도구가 보이지 않을 때
+
+1. `.github/agents/*.agent.md`의 `tools` 목록에 `'azure'` 대신 와일드카드 **`'azure/*'`**가 지정되어 있는지 확인합니다(`'azure'`만 적으면 MCP 서버 하위 도구가 필터링되어 노출되지 않습니다).
+2. VS Code 기본 Chat 세션은 `.vscode/mcp.json`(또는 공식 `Azure MCP Server` 확장)을 참조하며, `.agent.md`나 MCP 설정을 수정한 뒤에는 **새 채팅 세션**을 열어야 갱신된 도구 목록이 반영됩니다.
+
 ## 4. `az` 또는 `npx`가 없는 환경에서의 대체 진행 방법
 
 사내 보안 정책이나 단말 제약으로 `az` CLI 또는 `npx`(Node.js)를 설치할 수 없는 경우에도 아래 대체 경로로 전체 핸즈온을 막힘없이 진행할 수 있습니다.
