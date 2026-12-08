@@ -197,6 +197,15 @@ az monitor diagnostic-settings list --resource "<RESOURCE_ID>" \
 
 ### [방법 A: VS Code Copilot / CLI]
 
+VS Code Copilot Chat의 `sre-hands-on-coach` 세션에서 아래 프롬프트로 `sre-agent-config-updater` 스킬을 실행하면 파라미터 수집부터 `--dry-run` 검증, 실반영까지 대화형으로 진행할 수 있습니다.
+
+```text
+sre-agent-config-updater 스킬에 따라 내 구독의 기존 Azure SRE Agent와 Log Analytics 정보를 채워
+apply_sre_agent.py --dry-run으로 먼저 검증하고, 문제없으면 SRE Agent 구성을 반영해줘.
+```
+
+직접 터미널에서 CLI를 실행할 때는 아래 순서로 진행합니다. *(샘플 데모 랩의 `demo-lab/outputs.json` 또는 `.env` 파일이 있으면 별도 인자 없이 `python3 sre-agent/scripts/apply_sre_agent.py` — Windows는 `python` — 만으로 바로 실행할 수 있습니다.)*
+
 1. **사전 `--dry-run` 검증**
    - **macOS / Linux (Bash)**
      ```bash
