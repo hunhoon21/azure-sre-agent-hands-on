@@ -54,7 +54,34 @@ Windows(PowerShell)와 macOS/Linux(Bash) 모두에서 동일하게 진행할 수
 
 상세 설정 및 도구 미설치 환경 대체 경로는 [공식 스킬 및 Azure MCP 설정 가이드](docs/skills-and-mcp-setup.md), 시나리오별 진행 절차는 [대화형 핸즈온 워크숍 가이드](docs/hands-on-workshop.md)를 참고하시기 바랍니다.
 
-## 3. 적용된 Azure SRE Agent 모범 사례 (Best Practices)
+## 3. 전체 진행 경로 로드맵
+
+현재 보유한 환경에 따라 아래 두 가지 경로 중 하나를 선택해 진행합니다.
+
+### 경로 A — 기존 Azure 환경에서 바로 실습 (추천)
+
+이미 Azure 구독, Log Analytics Workspace, Azure SRE Agent가 구성되어 있다면 별도 인프라를 배포하지 않고 바로 실습합니다. 상세 절차는 [대화형 핸즈온 워크숍 가이드](docs/hands-on-workshop.md)에서 확인하실 수 있습니다.
+
+| 단계 | 사용 에이전트 / 도구 | 주요 내용 |
+|---|---|---|
+| **Step 0. 사전 점검 · 환경 탐색** | `sre-hands-on-coach` | OS·도구(`az`, `npx`, `python`) 점검, Azure MCP로 구독·LAW·기존 SRE Agent 탐색 및 RBAC 확인 |
+| **Step 1. 알람 마이그레이션** | `monitor-migrator` | 기존 Slack/Grafana 알람 YAML을 AMBA 기준과 대조해 Azure Monitor Alert Bicep으로 변환 (`PyYAML` 필요 시 `pip install -r requirements.txt`) |
+| **Step 2. KQL 튜닝** | `kql-tuning-partner` | Azure MCP로 테이블 스키마 확인 후 단일 집계 KQL 작성 및 `sre-agent/tools/`(≤1.2KB) 반영 |
+| **Step 3. SRE Agent 반영 · Instruction 튜닝** | `sre-hands-on-coach`, `apply_sre_agent.py` | `--dry-run` 검증 후 기존 SRE Agent에 구성 반영 및 Instruction 수정 전후(Before/After) 비교 |
+| **Step 4. 정책 · `Stop` Hook 검증** | `sre-hands-on-coach` | `tool-access-policy.json` 쓰기 차단 규칙 확인 및 `stop-validation-hook.py` 통과/거부 검증 |
+
+### 경로 B — 테스트 환경이 없을 때 바닥부터 샘플 랩 구축 (선택)
+
+테스트할 기존 Azure 환경이 없거나 사전 검증용 환경을 새로 만들어야 할 때만 사용합니다. 상세 절차는 [샘플 데모 랩 가이드](demo-lab/README.md)를 참고하시기 바랍니다.
+
+1. **샘플 인프라 배포**: `./demo-lab/scripts/deploy.sh` (Windows: `.\demo-lab\scripts\deploy.ps1`)로 `rg-sre-ops-lab`에 VM 2대·MySQL·Log Analytics·SRE Agent·경보 3종을 배포합니다.
+2. **SRE Agent 구성 반영**: `python3 sre-agent/scripts/apply_sre_agent.py --dry-run` 검증 후 실반영합니다 (Windows: `python`).
+3. **샘플 DB 시딩**: `pip install -r demo-lab/requirements.txt` 설치 후 `demo-lab/scripts/seed_sample_db.py`를 실행합니다. *(알람 마이그레이션 스크립트 의존성은 루트 [requirements.txt](requirements.txt)를 사용합니다.)*
+4. **부하 및 슬로우 쿼리 생성**: `demo-lab/scripts/load_generator.py`로 VM 피크 부하와 MySQL Slow Query를 발생시킵니다.
+5. **E2E 검증**: `demo-lab/scripts/verify_e2e.py`로 Log Analytics 수집, Fired Alert, HTTP Trigger 및 Scheduled Task 실행을 확인합니다.
+6. **리소스 정리**: 검증을 마치면 `./demo-lab/scripts/cleanup.sh` (Windows: `.\demo-lab\scripts\cleanup.ps1`)로 리소스 그룹을 삭제합니다.
+
+## 4. 적용된 Azure SRE Agent 모범 사례 (Best Practices)
 
 | 항목 | 적용 위치 | 핵심 기준 |
 |---|---|---|
@@ -67,7 +94,7 @@ Windows(PowerShell)와 macOS/Linux(Bash) 모두에서 동일하게 진행할 수
 
 상세 기준은 [운영 모범 사례](docs/best-practices.md)와 [아키텍처 문서](docs/architecture.md)에서 확인할 수 있습니다.
 
-## 4. 핸즈온 권한(RBAC) 체크리스트
+## 5. 핸즈온 권한(RBAC) 체크리스트
 
 핸즈온 진행 중 가장 자주 발생하는 오류는 `403 Forbidden` / `AuthorizationFailed`입니다. 아래 최소 권한을 사전에 확인해 두시면 원활하게 진행할 수 있으며, Copilot Agent도 권한 오류를 감지하면 해당 역할의 `az role assignment create` 명령을 즉시 안내합니다.
 
@@ -80,7 +107,7 @@ Windows(PowerShell)와 macOS/Linux(Bash) 모두에서 동일하게 진행할 수
 | **실습 참여자 (사용자 계정)** | `SRE Agent Administrator` | 기존 Azure SRE Agent 리소스 | `apply_sre_agent.py`로 Tools/Skills/Instructions 반영 |
 | **Azure SRE Agent UMI** | `Reader`, `Monitoring Reader`, `Log Analytics Reader` | 대상 리소스 그룹 | 런타임 읽기 전용 관측 및 RCA 수행 (변경 권한 미부여) |
 
-## 5. 문서 목록
+## 6. 문서 목록
 
 - [아키텍처 개요](docs/architecture.md)
 - [공식 스킬(`skills.sh`) 및 Azure MCP 설정 가이드](docs/skills-and-mcp-setup.md)
