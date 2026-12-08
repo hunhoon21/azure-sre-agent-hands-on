@@ -170,6 +170,25 @@ Perf
 | order by P95Cpu desc
 ```
 
+### 추가) 다중 Log Analytics Workspace 및 상이한 테이블 구조 대응
+
+운영 환경에 따라 VM `Perf`, DB `Slow Query`, `Audit` 로그가 하나의 워크스페이스가 아니라 **서로 다른 Log Analytics Workspace**에 분산되어 있거나, **`AzureDiagnostics` 대신 리소스 전용 테이블(Resource-specific) 또는 `_CL` 커스텀 테이블**에 적재되어 있을 수 있습니다.
+
+이 경우 VS Code `sre-hands-on-coach` 세션에서 **Azure MCP**로 구독 내 워크스페이스 목록과 각 리소스의 Diagnostic Settings(`workspaceId`)·실제 테이블명을 역추적해 `sre-agent/knowledge/infra-inventory.md`에 매핑해 두면, SRE Agent가 추측 없이 정확한 워크스페이스에 KQL을 실행할 수 있습니다.
+
+```text
+Azure MCP로 내 구독의 Log Analytics Workspace 목록과 대상 VM/DB 리소스의 Diagnostic Settings(workspaceId) 및
+실제 수집 중인 테이블(AzureDiagnostics, 리소스 전용 테이블, _CL 테이블)을 조회해서
+sre-agent/knowledge/infra-inventory.md의 다중 LAW 매핑표 형식으로 정리해줘.
+```
+
+CLI로 특정 리소스의 로그 전송 대상 워크스페이스를 직접 확인할 때는 아래 명령을 사용합니다.
+
+```bash
+az monitor diagnostic-settings list --resource "<RESOURCE_ID>" \
+  --query "[].{name:name, workspaceId:workspaceId, logs:logs[?enabled].category}" -o table
+```
+
 ---
 
 ## Step 3. 기존 SRE Agent 구성 반영 · 전문 Subagent 3종 테스트 · Instruction 튜닝 (25분)

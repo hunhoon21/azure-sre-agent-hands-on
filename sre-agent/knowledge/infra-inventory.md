@@ -23,3 +23,13 @@
 | `alert-app-worker-cpu-high` | Metric Alert (Sev1) | CPU > 75% (5분 평균) | `@@PEAK_VM_NAME@@` |
 | `alert-mysql-cpu-high` | Metric Alert (Sev1) | CPU > 55% (5분 평균) | `@@MYSQL_SERVER_NAME@@` |
 | `alert-mysql-slowquery-surge` | Scheduled Query (Sev2) | Slow Query > 3건 / 5분 | `@@WORKSPACE_NAME@@` |
+
+## 4. 다중 Log Analytics Workspace 확장 매핑 (선택)
+
+`Perf`, `Slow Query`, `Audit` 로그가 서로 다른 워크스페이스나 테이블(`AzureDiagnostics`, 리소스 전용 테이블, `_CL` 커스텀 테이블)에 분산되어 있는 경우 아래 표에 행을 추가해 SRE Agent가 대상 워크스페이스를 정확히 라우팅하도록 합니다.
+
+| 서버 별칭 | 리소스 유형 | 로그 유형 | LAW 이름 | Workspace ID | 테이블 / 카테고리 |
+|---|---|---|---|---|---|
+| `@@PEAK_VM_NAME@@` | Linux VM | `Perf` | `@@WORKSPACE_NAME@@` | `@@WORKSPACE_CUSTOMER_ID@@` | `Perf` (`% Processor Time`) |
+| `@@MYSQL_SERVER_NAME@@` | MySQL Flexible Server | `Slow Query` | `@@WORKSPACE_NAME@@` | `@@WORKSPACE_CUSTOMER_ID@@` | `AzureDiagnostics` (`MySqlSlowLogs`) |
+| `<EXTRA_RESOURCE>` | `<RESOURCE_TYPE>` | `Audit / App` | `<EXTRA_LAW_NAME>` | `<EXTRA_WORKSPACE_ID>` | `<TABLE_NAME 또는 _CL>` |

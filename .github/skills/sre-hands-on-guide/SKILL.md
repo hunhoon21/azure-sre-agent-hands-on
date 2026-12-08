@@ -34,8 +34,9 @@ description: 대화형으로 Azure SRE Agent 핸즈온을 단계별 진행합니
 ## Step 1: 구독 내 기존 환경 탐색 (Azure MCP 우선)
 
 1. Azure MCP 또는 읽기 전용 `az` 명령으로 구독 내 리소스 그룹, Log Analytics Workspace(Customer ID 포함), 주요 VM/DB, 기존 Azure SRE Agent(`Microsoft.App/agents`) 엔드포인트를 조회한다.
-2. 조회 결과를 표로 정리해 사용자와 확인하고, 핸즈온에 사용할 대상 리소스를 확정한다.
-3. 만약 테스트할 기존 환경이 전혀 없는 경우에만 선택 사항으로 `demo-lab/README.md`를 안내한다.
+2. 다중 LAW 환경이거나 `AzureDiagnostics` 외 리소스 전용·`_CL` 커스텀 테이블을 사용하는 경우, Azure MCP와 `az monitor diagnostic-settings list --resource <RESOURCE_ID>`로 `(서버, 로그 유형) → (Workspace ID, 테이블명)`을 역추적해 `sre-agent/knowledge/infra-inventory.md`의 다중 LAW 매핑표에 반영한다.
+3. 조회 결과를 표로 정리해 사용자와 확인하고, 핸즈온에 사용할 대상 리소스를 확정한다.
+4. 만약 테스트할 기존 환경이 전혀 없는 경우에만 선택 사항으로 `demo-lab/README.md`를 안내한다.
 
 ## Step 2: 3대 핸즈온 시나리오 선택 및 실행
 
