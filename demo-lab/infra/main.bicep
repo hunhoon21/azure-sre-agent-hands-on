@@ -24,6 +24,9 @@ param clientIpAddress string = '0.0.0.0'
 @description('Optional webhook URI for Azure Monitor Action Group (e.g., SRE Agent HTTP Trigger URL).')
 param sreWebhookUri string = ''
 
+@description('Whether to deploy sample alerts during initial provisioning (false by default so alerts are registered via Step 1 migration).')
+param deployAlerts bool = false
+
 @description('Common resource tags.')
 param tags object = {
   workload: 'azure-sre-agent-hands-on'
@@ -86,7 +89,7 @@ module sreAgent 'sre-agent.bicep' = {
   }
 }
 
-module alerts 'alerts.bicep' = {
+module alerts 'alerts.bicep' = if (deployAlerts) {
   name: 'sre-ops-alerts'
   params: {
     location: location
@@ -106,6 +109,7 @@ output workspaceName string = observability.outputs.workspaceName
 output workspaceId string = observability.outputs.workspaceId
 output workspaceCustomerId string = observability.outputs.workspaceCustomerId
 output mysqlServerName string = mysql.outputs.mysqlServerName
+output mysqlServerId string = mysql.outputs.mysqlServerId
 output mysqlFqdn string = mysql.outputs.mysqlFqdn
 output mysqlDatabaseName string = mysql.outputs.mysqlDatabaseName
 output peakVmName string = compute.outputs.peakVmName
@@ -114,6 +118,6 @@ output idleVmName string = compute.outputs.idleVmName
 output idleVmId string = compute.outputs.idleVmId
 output sreAgentName string = sreAgent.outputs.sreAgentName
 output sreAgentEndpoint string = sreAgent.outputs.sreAgentEndpoint
-output actionGroupName string = alerts.outputs.actionGroupName
-output actionGroupId string = alerts.outputs.actionGroupId
-output alertRuleNames array = alerts.outputs.alertRuleNames
+output actionGroupName string = deployAlerts ? alerts.outputs.actionGroupName : ''
+output actionGroupId string = deployAlerts ? alerts.outputs.actionGroupId : ''
+output alertRuleNames array = deployAlerts ? alerts.outputs.alertRuleNames : []

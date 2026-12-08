@@ -70,17 +70,17 @@ def generate_bicep(spec: dict[str, Any]) -> str:
         "",
         "param location string = resourceGroup().location",
         "param workspaceId string",
-        "param vmResourceId string",
-        "param mysqlResourceId string",
+        "param peakVmId string",
+        "param mysqlServerId string",
         "param sreWebhookUri string = ''",
         "param tags object = {}",
         "",
         "resource migratedActionGroup 'Microsoft.Insights/actionGroups@2023-01-01' = {",
-        "  name: 'ag-migrated-sre-ops'",
+        "  name: 'ag-sre-ops'",
         "  location: 'Global'",
         "  tags: tags",
         "  properties: {",
-        "    groupShortName: 'migsreops'",
+        "    groupShortName: 'sreopsag'",
         "    enabled: true",
         "    webhookReceivers: empty(sreWebhookUri) ? [] : [",
         "      {",
@@ -108,7 +108,7 @@ def generate_bicep(spec: dict[str, Any]) -> str:
 
         if rule.get("alert_type") == "metric":
             rt = rule["target_resource_type"]
-            scope_expr = "vmResourceId" if "Compute/virtualMachines" in rt else "mysqlResourceId"
+            scope_expr = "peakVmId" if "Compute/virtualMachines" in rt else "mysqlServerId"
             lines.extend([
                 f"resource {ident} 'Microsoft.Insights/metricAlerts@2018-03-01' = {{",
                 f"  name: '{bicep_name}'",

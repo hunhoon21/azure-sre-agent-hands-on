@@ -38,25 +38,47 @@ Azure Monitor Alert Bicep과 SRE Agent HTTP Trigger 초안을 생성한 뒤 az b
 Native Incident Platform과 Logic Apps 브릿지 중 운영 환경에 맞는 연동 방식도 비교해줘.
 ```
 
-직접 CLI로 일괄 변환 및 문법 검증을 실행할 수도 있습니다.
+직접 CLI로 일괄 변환, 문법 검증, 실제 Azure Monitor 배포(`ag-sre-ops` + 경보 4종)까지 실행할 수도 있습니다. *(샘플 데모 랩의 초기 `deploy.sh`/`deploy.ps1`는 경보 0개 상태로 배포되므로 이 단계에서 경보를 등록합니다.)*
 
 - **macOS / Linux (Bash)**
   ```bash
+  pip install -r requirements.txt
   python3 sre-agent/scripts/migrate_alerts.py \
     --input sre-agent/examples/legacy-alerts.yaml \
     --output-bicep /tmp/migrated-alerts.bicep \
     --output-trigger /tmp/migrated-http-trigger.json
 
   az bicep build --file /tmp/migrated-alerts.bicep --outfile /tmp/migrated-alerts.json
+
+  # 실제 Azure Monitor에 배포 (demo-lab/outputs.json 또는 기존 리소스 ID 사용)
+  az deployment group create \
+    --resource-group "<RG_NAME>" \
+    --template-file /tmp/migrated-alerts.bicep \
+    --parameters \
+      location="<LOCATION>" \
+      workspaceId="<WORKSPACE_RESOURCE_ID>" \
+      peakVmId="<PEAK_VM_RESOURCE_ID>" \
+      mysqlServerId="<MYSQL_RESOURCE_ID>"
   ```
 - **Windows (PowerShell)**
   ```powershell
+  pip install -r requirements.txt
   python sre-agent/scripts/migrate_alerts.py `
     --input sre-agent/examples/legacy-alerts.yaml `
     --output-bicep "$env:TEMP\migrated-alerts.bicep" `
     --output-trigger "$env:TEMP\migrated-http-trigger.json"
 
   az bicep build --file "$env:TEMP\migrated-alerts.bicep" --outfile "$env:TEMP\migrated-alerts.json"
+
+  # 실제 Azure Monitor에 배포 (demo-lab/outputs.json 또는 기존 리소스 ID 사용)
+  az deployment group create `
+    --resource-group "<RG_NAME>" `
+    --template-file "$env:TEMP\migrated-alerts.bicep" `
+    --parameters `
+      location="<LOCATION>" `
+      workspaceId="<WORKSPACE_RESOURCE_ID>" `
+      peakVmId="<PEAK_VM_RESOURCE_ID>" `
+      mysqlServerId="<MYSQL_RESOURCE_ID>"
   ```
   *(로컬에 `az`가 없다면 Azure Portal Cloud Shell에서 동일하게 실행할 수 있습니다.)*
 
