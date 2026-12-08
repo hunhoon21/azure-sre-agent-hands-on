@@ -9,7 +9,7 @@ description: 기존 Slack/Grafana/Prometheus 알람 규칙을 AMBA(Azure Monitor
 
 ## 1. 입력 규칙 수집
 
-- 고객의 기존 알람 정의 파일(YAML/JSON)을 받거나, 샘플이 필요하면 `sre-agent/examples/legacy-alerts.yaml`을 사용한다.
+- 기존 알람 정의 파일(YAML/JSON)을 입력받거나, 샘플이 필요하면 `sre-agent/examples/legacy-alerts.yaml`을 사용한다.
 - 각 규칙에서 대상 리소스 유형, 메트릭/쿼리, 임계치, 집계 방식, 평가 주기, 심각도, 런북 힌트를 추출한다.
 
 ## 2. AMBA(Azure Monitor Baseline Alerts) 기준 대조

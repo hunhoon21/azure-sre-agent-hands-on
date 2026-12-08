@@ -1,6 +1,6 @@
 # 대화형 핸즈온 워크숍 가이드
 
-고객이 이미 보유한 Azure 환경과 Azure SRE Agent에 VS Code GitHub Copilot Agent를 연결해 **60~90분 내로 실전 구성과 검증을 완료하는 대화형 진행 시나리오**다.
+구성되어 있는 Azure 환경과 Azure SRE Agent에 VS Code GitHub Copilot Agent를 연결해 **60~90분 내로 실전 구성과 검증을 완료하는 대화형 진행 시나리오**입니다.
 
 ## 진행 순서 요약
 
@@ -16,29 +16,29 @@
 
 ## Step 0. 사전 점검 및 기존 환경 탐색 (10분)
 
-VS Code Copilot Chat에서 `sre-hands-on-coach`를 선택하고 아래 프롬프트로 시작한다.
+VS Code Copilot Chat에서 `sre-hands-on-coach`를 선택하고 아래 프롬프트로 시작합니다.
 
 ```text
 sre-hands-on-guide 스킬 순서대로 내 현재 Azure 로그인, Azure MCP 연결, skills.sh 설치 여부를 점검하고,
 대상 리소스 그룹의 Log Analytics Workspace(Customer ID 포함)와 기존 Azure SRE Agent 엔드포인트를 표로 정리해줘.
 ```
 
-- 권한 부족(`403`)이 뜨면 에이전트가 제시하는 최소 역할(`Reader`, `Log Analytics Reader`, `SRE Agent Administrator`)을 확인하고 부여한다.
-- 조회된 값(`RG_NAME`, `LOCATION`, `WORKSPACE_NAME`, `WORKSPACE_CUSTOMER_ID`, `SRE_AGENT_ENDPOINT`, 대상 VM/DB명)을 확정한다.
+- 권한 부족(`403`)이 발생하면 에이전트가 제시하는 최소 역할(`Reader`, `Log Analytics Reader`, `SRE Agent Administrator`)을 확인하고 부여합니다.
+- 조회된 값(`RG_NAME`, `LOCATION`, `WORKSPACE_NAME`, `WORKSPACE_CUSTOMER_ID`, `SRE_AGENT_ENDPOINT`, 대상 VM/DB명)을 확정합니다.
 
 ---
 
 ## Step 1. 기존 알람 → Azure Monitor Alert 마이그레이션 (20분)
 
-Copilot Chat에서 `monitor-migrator`를 선택한다. 고객의 기존 YAML/JSON 규칙을 넣거나, 기본 샘플(`sre-agent/examples/legacy-alerts.yaml`)로 진행한다.
+Copilot Chat에서 `monitor-migrator`를 선택합니다. 기존 YAML/JSON 알람 규칙을 입력하거나, 기본 샘플(`sre-agent/examples/legacy-alerts.yaml`)로 진행합니다.
 
 ```text
 sre-agent/examples/legacy-alerts.yaml 규칙을 AMBA(Azure Monitor Baseline Alerts) 기준으로 대조하고,
 Azure Monitor Alert Bicep과 SRE Agent HTTP Trigger 초안을 생성한 뒤 az bicep build로 문법까지 검증해줘.
-Native Incident Platform과 Logic Apps 브릿지 중 우리 환경에 맞는 연동 방식도 비교해줘.
+Native Incident Platform과 Logic Apps 브릿지 중 운영 환경에 맞는 연동 방식도 비교해줘.
 ```
 
-직접 CLI로 일괄 변환 및 문법 검증을 실행할 수도 있다.
+직접 CLI로 일괄 변환 및 문법 검증을 실행할 수도 있습니다.
 
 ```bash
 python3 sre-agent/scripts/migrate_alerts.py \
@@ -53,7 +53,7 @@ az bicep build --file /tmp/migrated-alerts.bicep --outfile /tmp/migrated-alerts.
 
 ## Step 2. Azure MCP 기반 KQL 튜닝 (20분)
 
-Copilot Chat에서 `kql-tuning-partner`를 선택한다.
+Copilot Chat에서 `kql-tuning-partner`를 선택합니다.
 
 ```text
 Azure MCP로 내 Log Analytics Workspace의 AzureDiagnostics, Perf, AzureMetrics 테이블 스키마를 확인하고,
@@ -61,8 +61,8 @@ Azure MCP로 내 Log Analytics Workspace의 AzureDiagnostics, Perf, AzureMetrics
 sre-agent/tools/query-log-analytics.py 출력이 1,200 bytes 이하를 유지하는지도 함께 검증해줘.
 ```
 
-- Linux AMA `Perf` 테이블에서 `InstanceName == '_Total'`이 없을 수 있으므로 `ObjectName == 'Processor' and CounterName == '% Processor Time'` 기준 집계를 확인한다.
-- 조회 결과가 0건인 경우 `G1~G5` 데이터 부재 분류(수집 지연, 리소스 중지, DCR 중단, 미지원 메트릭, 평가 구간 오류)가 적용되는지 점검한다.
+- Linux AMA `Perf` 테이블에서 `InstanceName == '_Total'`이 없을 수 있으므로 `ObjectName == 'Processor' and CounterName == '% Processor Time'` 기준 집계를 확인합니다.
+- 조회 결과가 0건인 경우 `G1~G5` 데이터 부재 분류(수집 지연, 리소스 중지, DCR 중단, 미지원 메트릭, 평가 구간 오류)가 적용되는지 점검합니다.
 
 ---
 
@@ -80,14 +80,14 @@ sre-agent/tools/query-log-analytics.py 출력이 1,200 bytes 이하를 유지하
      --peak-vm "<PEAK_VM_NAME>" \
      --idle-vm "<IDLE_VM_NAME>"
    ```
-   출력에서 `"unresolvedPlaceholders": 0`과 도구·스킬·서브에이전트 개수를 확인한다.
+   출력에서 `"unresolvedPlaceholders": 0`과 도구·스킬·서브에이전트 개수를 확인합니다.
 
 2. **기존 SRE Agent 반영**
-   - `--dry-run`을 제거하고 실행해 기존 SRE Agent에 Custom Tools 3종, Skills 4종, Subagents 3종, Automations 3종, Custom Instructions를 반영한다.
+   - `--dry-run`을 제거하고 실행해 기존 SRE Agent에 Custom Tools 3종, Skills 4종, Subagents 3종, Automations 3종, Custom Instructions를 반영합니다.
 
 3. **Instruction 수정 및 Before / After 비교**
-   - `sre-hands-on-coach`에게 `sre-agent/custom-instructions.md` 또는 `sre-agent/skills/alert-rca.md`의 개선 항목 1~2건(예: 고객사 사내 티켓 양식, 특정 SKU 후보군 추가)을 요청한다.
-   - 수정 전후 동일 프롬프트로 SRE Agent 응답을 실행해 아래 항목을 비교한다.
+   - `sre-hands-on-coach`에게 `sre-agent/custom-instructions.md` 또는 `sre-agent/skills/alert-rca.md`의 개선 항목 1~2건(예: 사내 티켓 양식, 특정 SKU 후보군 추가)을 요청합니다.
+   - 수정 전후 동일 프롬프트로 SRE Agent 응답을 실행해 아래 항목을 비교합니다.
      - 근거 수치(CPU P95, Slow Query 지연 등) 포함 여부
      - 실측 vs 추정 vs 0건 vs 미조회(`G-06`) 구분 여부
      - 변경 명령이 직접 실행되지 않고 Review/OBO 권고로만 제시되는지 여부
@@ -97,7 +97,7 @@ sre-agent/tools/query-log-analytics.py 출력이 1,200 bytes 이하를 유지하
 ## Step 4. 도구 접근 정책 및 Stop Hook 검증 (10분)
 
 1. **`sre-agent/tool-access-policy.json` 확인**
-   - 읽기 전용 도구만 `allow`에 등록되어 있고, `RunAzCliWriteCommands`, `RunKubectlWriteCommand`, `bash(az * delete *)`, `bash(az * remove *)`, `bash(az keyvault *)`가 `deny`에 명시되어 있는지 확인한다.
+   - 읽기 전용 도구만 `allow`에 등록되어 있고, `RunAzCliWriteCommands`, `RunKubectlWriteCommand`, `bash(az * delete *)`, `bash(az * remove *)`, `bash(az keyvault *)`가 `deny`에 명시되어 있는지 확인합니다.
 2. **`sre-agent/hooks/stop-validation-hook.py` 단위 검증**
    ```bash
    # 정상 보고서 -> {"ok": true}

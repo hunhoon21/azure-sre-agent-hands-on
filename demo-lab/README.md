@@ -1,6 +1,6 @@
 # Demo Lab — 선택적 샘플 인프라 및 부하 검증 환경
 
-이 폴더는 **테스트할 기존 Azure 환경이 없거나 CSA 데모·사전 검증 결과를 처음부터 만들어야 할 때만** 사용하는 선택 영역이다. 이미 Azure 구독, Log Analytics Workspace, Azure SRE Agent를 보유한 고객은 이 폴더를 건드리지 않고 루트 [README.md](../README.md)의 영역 1·영역 2 절차로 바로 진행한다.
+이 폴더는 **테스트할 기존 Azure 환경이 없거나 데모·사전 검증 결과를 처음부터 만들어야 할 때만** 사용하는 선택 영역입니다. 이미 Azure 구독, Log Analytics Workspace, Azure SRE Agent가 구성되어 있다면 이 폴더를 건드리지 않고 루트 [README.md](../README.md)의 영역 1·영역 2 절차로 바로 진행하시면 됩니다.
 
 ## 배포되는 샘플 리소스 (`rg-sre-ops-lab`)
 
