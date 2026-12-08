@@ -60,7 +60,7 @@ Windows(PowerShell)와 macOS/Linux(Bash) 모두에서 동일하게 진행할 수
 
 ### 경로 A — 기존 Azure 환경에서 바로 실습 (추천)
 
-이미 Azure 구독, Log Analytics Workspace, Azure SRE Agent가 구성되어 있다면 별도 인프라를 배포하지 않고 바로 실습합니다. 상세 절차는 [대화형 핸즈온 워크숍 가이드](docs/hands-on-workshop.md)에서 확인하실 수 있습니다.
+이미 Azure 구독, Log Analytics Workspace, Azure SRE Agent가 구성되어 있다면 별도 인프라를 배포하지 않고 바로 실습합니다. 각 단계는 **VS Code Copilot/CLI**와 **Azure Portal·SRE Agent 포털(`https://sre.azure.com`) UI 직접 구성** 경로를 모두 제공하며, 상세 절차는 [대화형 핸즈온 워크숍 가이드](docs/hands-on-workshop.md)에서 확인하실 수 있습니다.
 
 | 단계 | 사용 에이전트 / 스킬 | 주요 내용 |
 |---|---|---|

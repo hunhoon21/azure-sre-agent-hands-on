@@ -1,22 +1,24 @@
 # 대화형 핸즈온 워크숍 가이드
 
-구성되어 있는 Azure 환경과 Azure SRE Agent에 VS Code GitHub Copilot Agent를 연결해 **60~90분 내로 실전 구성과 검증을 완료하는 대화형 진행 시나리오**입니다.
+구성되어 있는 Azure 환경과 Azure SRE Agent에 VS Code GitHub Copilot Agent를 연결해 **60~90분 내로 실전 구성과 검증을 완료하는 대화형 진행 시나리오**입니다. 각 단계마다 **[방법 A: VS Code Copilot / CLI]**와 **[방법 B: Portal UI 직접 구성]**을 모두 제공하므로, 원하는 방식을 선택하거나 조합해 실습할 수 있습니다.
 
 ## 진행 순서 요약
 
 VS Code Copilot Chat에서는 **`sre-hands-on-coach` 단일 에이전트**를 유지한 채 단계별 스킬만 전환하며 진행합니다. 역할별 전문 에이전트 분리는 Step 3에서 **Azure SRE Agent 포털(`https://sre.azure.com`)의 Subagent 3종**으로 직접 확인합니다.
 
-| 단계 | 소요 시간 | 사용 에이전트 / 스킬 | 핵심 산출물 |
+| 단계 | 소요 시간 | 방법 A (Copilot / CLI) | 방법 B (Portal UI) |
 |---|---|---|---|
-| **Step 0. 사전 점검 & 환경 탐색** | 10분 | `sre-hands-on-coach` (`sre-hands-on-guide`) | 구독·LAW·기존 SRE Agent 인벤토리 및 RBAC 점검 완료 |
-| **Step 1. Alert 마이그레이션** | 20분 | `sre-hands-on-coach` (`azure-monitor-migration`) | 기존 Slack/Grafana 규칙 → AMBA 대조표 + Azure Monitor Bicep + 실제 배포 |
-| **Step 2. KQL 튜닝 & 도구 반영** | 20분 | `sre-hands-on-coach` (`azure-kusto` + Azure MCP) | 단일 집계 KQL + `sre-agent/tools/query-log-analytics.py` 반영 (≤1.2KB) |
-| **Step 3. SRE Agent 반영 · 전문 Subagent 3종 테스트 · Instruction 튜닝** | 25분 | `sre-hands-on-coach` (`sre-agent-config-updater`) | `--dry-run` 검증 → 기존 SRE Agent 반영 → Subagent 3종 경계 확인 및 Before/After 비교표 |
-| **Step 4. 권한·정책·Stop Hook 검증** | 10분 | `sre-hands-on-coach` | `tool-access-policy.json` deny 확인 + `stop-validation-hook.py` 통과/거부 검증 |
+| **Step 0. 사전 점검 & 환경 탐색** | 10분 | `sre-hands-on-coach` (`sre-hands-on-guide`) | Azure Portal → `Access control (IAM)` 역할 할당 |
+| **Step 1. Alert 마이그레이션** | 20분 | `sre-hands-on-coach` (`azure-monitor-migration`), `migrate_alerts.py` | Azure Portal → `Alerts` 규칙·Action Group 생성 + `sre.azure.com` Native 연결 |
+| **Step 2. KQL 튜닝 & 도구 반영** | 20분 | `sre-hands-on-coach` (`azure-kusto` + Azure MCP) | Azure Portal → LAW `Logs`에서 KQL 직접 입력·`Run` |
+| **Step 3. SRE Agent 반영 · Subagent 3종 · Instruction 튜닝** | 25분 | `apply_sre_agent.py --dry-run` → 실반영 | `https://sre.azure.com` → `Build + configure` · `자동화` 직접 구성 |
+| **Step 4. 권한·정책·Stop Hook 검증** | 10분 | `tool-access-policy.json` + `stop-validation-hook.py` 단위 테스트 | `https://sre.azure.com` → `도구 → 고급 권한` · `후크` 상태 확인 |
 
 ---
 
 ## Step 0. 사전 점검 및 기존 환경 탐색 (10분)
+
+### [방법 A: VS Code Copilot / CLI]
 
 VS Code Copilot Chat에서 `sre-hands-on-coach`를 선택하고 아래 프롬프트로 시작합니다.
 
@@ -28,9 +30,22 @@ sre-hands-on-guide 스킬 순서대로 내 현재 Azure 로그인, Azure MCP 연
 - 권한 부족(`403`)이 발생하면 에이전트가 제시하는 최소 역할(`Reader`, `Log Analytics Reader`, `SRE Agent Administrator`)을 확인하고 부여합니다.
 - 조회된 값(`RG_NAME`, `LOCATION`, `WORKSPACE_NAME`, `WORKSPACE_CUSTOMER_ID`, `SRE_AGENT_ENDPOINT`, 대상 VM/DB명)을 확정합니다.
 
+### [방법 B: Portal UI 직접 구성]
+
+Azure Portal에서 대상 리소스 그룹, Log Analytics Workspace, SRE Agent 리소스를 각각 열고 **`Access control (IAM) → + Add → Add role assignment`** 메뉴에서 아래 항목을 입력합니다.
+
+| 대상 리소스 (Scope) | Role 탭 | Assign access to | Members | 용도 |
+|---|---|---|---|---|
+| 대상 리소스 그룹 | `Reader`, `Monitoring Reader` *(경보 배포 시 `Monitoring Contributor`)* | `User, group, or service principal` | 실습 참여자 계정 | 리소스·메트릭·경보 조회 및 배포 |
+| 대상 Log Analytics Workspace | `Log Analytics Reader` | `User, group, or service principal` | 실습 참여자 계정 | LAW `Logs` KQL 조회 |
+| 기존 Azure SRE Agent 리소스 | `SRE Agent Administrator` | `User, group, or service principal` | 실습 참여자 계정 | SRE Agent 구성 편집·반영 |
+| 대상 리소스 그룹 | `Reader`, `Monitoring Reader`, `Log Analytics Reader` | `Managed identity` | SRE Agent UAMI (`id-sre-*`) | SRE Agent 런타임 읽기 전용 관측 |
+
 ---
 
 ## Step 1. 기존 알람 → Azure Monitor Alert 마이그레이션 (20분)
+
+### [방법 A: VS Code Copilot / CLI]
 
 Copilot Chat의 `sre-hands-on-coach` 세션에서 그대로 이어 진행합니다(`azure-monitor-migration` 스킬 활용). 기존 YAML/JSON 알람 규칙을 입력하거나, 기본 샘플(`sre-agent/examples/legacy-alerts.yaml`)로 진행합니다.
 
@@ -84,9 +99,40 @@ Native Incident Platform과 Logic Apps 브릿지 중 운영 환경에 맞는 연
   ```
   *(로컬에 `az`가 없다면 Azure Portal Cloud Shell에서 동일하게 실행할 수 있습니다.)*
 
+### [방법 B: Portal UI 직접 구성]
+
+1. **Action Group 생성**: Azure Portal → 대상 리소스 그룹 → **`Monitoring → Alerts → Action groups → + Create`**
+   | 탭 | 입력 항목 | 설정 값 예시 |
+   |---|---|---|
+   | **Basics** | Resource group / Region / Action group name / Display name | `<RG_NAME>` / `Global` / `ag-sre-ops` / `sreopsag` |
+   | **Actions** *(Webhook 사용 시)* | Action type / Name / URI / Enable common alert schema | `Webhook` / `sre-agent-rca-webhook` / `<SRE_HTTP_TRIGGER_URI>` / `Yes` |
+
+2. **Metric Alert 1개 생성 (예: VM CPU > 75%)**: 대상 VM → **`Monitoring → Alerts → + Create → Alert rule`**
+   | 탭 | 입력 항목 | 설정 값 예시 |
+   |---|---|---|
+   | **Scope** | Resource | 대상 VM (예: `vm-app-peak-01`) |
+   | **Condition** | Signal name / Threshold / Operator / Aggregation type / Threshold value | `Percentage CPU` / `Static` / `Greater than` / `Average` / `75` |
+   | **Condition (When to evaluate)** | Check every / Lookback period | `1 minute` / `5 minutes` |
+   | **Actions** | Select action groups | `ag-sre-ops` |
+   | **Details** | Severity / Alert rule name | `1 - Error` (`Sev1`) / `migrated-legacy-app-worker-cpu-spike` |
+
+3. **Log Alert 1개 생성 (예: MySQL Slow Query > 3건/5분)**: 대상 LAW → **`Monitoring → Alerts → + Create → Alert rule`**
+   | 탭 | 입력 항목 | 설정 값 예시 |
+   |---|---|---|
+   | **Scope** | Resource | 대상 Log Analytics Workspace (예: `law-ops-*`) |
+   | **Condition** | Signal name / Search query | `Custom log search` / `AzureDiagnostics \| where Category == "MySqlSlowLogs" \| summarize SlowQueryCount = count()` |
+   | **Condition (Measurement)** | Measure / Aggregation type / Aggregation granularity | `SlowQueryCount` / `Maximum` / `5 minutes` |
+   | **Condition (Alert logic)** | Operator / Threshold value / Frequency of evaluation | `Greater than` / `3` / `5 minutes` |
+   | **Actions** | Select action groups | `ag-sre-ops` |
+   | **Details** | Severity / Alert rule name | `2 - Warning` (`Sev2`) / `migrated-legacy-slow-query-burst` |
+
+4. **SRE Agent Native Incident Platform 연결**: `https://sre.azure.com` → 대상 에이전트 → **`인시던트(Incidents) → Connect an incident platform → Azure Monitor`**를 선택해 별도 토큰 브릿지 없이 Azure Monitor 경보를 직접 연동합니다.
+
 ---
 
 ## Step 2. Azure MCP 기반 KQL 튜닝 (20분)
+
+### [방법 A: VS Code Copilot / CLI]
 
 `sre-hands-on-coach` 세션에서 `azure-kusto` 스킬과 Azure MCP(`azure/*`)를 활용해 바로 진행합니다.
 
@@ -99,9 +145,38 @@ sre-agent/tools/query-log-analytics.py 출력이 1,200 bytes 이하를 유지하
 - Linux AMA `Perf` 테이블에서 `InstanceName == '_Total'`이 없을 수 있으므로 `ObjectName == 'Processor' and CounterName == '% Processor Time'` 기준 집계를 확인합니다.
 - 조회 결과가 0건인 경우 `G1~G5` 데이터 부재 분류(수집 지연, 리소스 중지, DCR 중단, 미지원 메트릭, 평가 구간 오류)가 적용되는지 점검합니다.
 
+### [방법 B: Portal UI 직접 구성]
+
+1. Azure Portal → 대상 Log Analytics Workspace → 좌측 **`Logs`** 메뉴를 엽니다.
+2. Queries 팝업이 뜨면 닫고, 상단 편집 모드가 `Simple mode`라면 **`KQL mode`**로 전환합니다.
+3. 아래 단일 집계 KQL 2종을 차례로 붙여넣고 **`Run`**을 눌러 실측 결과를 직접 확인합니다.
+
+```kql
+// 1) MySQL Slow Query 지문별 집계
+AzureDiagnostics
+| where TimeGenerated > ago(4h)
+| where Category == "MySqlSlowLogs"
+| extend Tag = extract(@'/\*\s*([A-Z0-9_]+)\s*\*/', 1, tostring(sql_text_s))
+| summarize Cnt=count(), AvgS=round(avg(query_time_d),2), P95S=round(percentile(query_time_d,95),2), MaxS=round(max(query_time_d),2), AvgRows=round(avg(rows_examined_d),0) by Tag
+| order by P95S desc
+```
+
+```kql
+// 2) Linux VM CPU 사용률 비교
+Perf
+| where TimeGenerated > ago(4h)
+| where ObjectName == "Processor" and CounterName == "% Processor Time"
+| summarize AvgCpu=round(avg(CounterValue),2), P95Cpu=round(percentile(CounterValue,95),2), MaxCpu=round(max(CounterValue),2) by Computer
+| order by P95Cpu desc
+```
+
 ---
 
-## Step 3. 기존 SRE Agent 구성 반영 및 Instruction 튜닝 (25분)
+## Step 3. 기존 SRE Agent 구성 반영 · 전문 Subagent 3종 테스트 · Instruction 튜닝 (25분)
+
+> **권장 진행 조합**: 도구 3종·스킬 4종·서브에이전트 3종·자동화 3종을 모두 포털 UI로 수동 입력하면 시간이 오래 걸립니다. **대표 1개씩(Alert 1개, 사용자 지정 지침 1개, Scheduled Task 1개)만 포털 UI로 직접 만들어 구조를 체감하고, 나머지 전체 구성은 `[방법 A]`의 `apply_sre_agent.py`로 일괄 반영**하는 방식을 권장합니다.
+
+### [방법 A: VS Code Copilot / CLI]
 
 1. **사전 `--dry-run` 검증**
    - **macOS / Linux (Bash)**
@@ -131,28 +206,44 @@ sre-agent/tools/query-log-analytics.py 출력이 1,200 bytes 이하를 유지하
    출력에서 `"unresolvedPlaceholders": 0`과 도구·스킬·서브에이전트 개수를 확인합니다.
 
 2. **기존 SRE Agent 반영**
-   - `--dry-run`을 제거하고 실행해 기존 SRE Agent에 Custom Tools 3종, Skills 4종, Subagents 3종, Automations 3종, Custom Instructions를 반영합니다. (`az`가 없는 로컬 환경에서는 Azure Portal Cloud Shell에서 실행하거나 SRE Agent 포털 UI에서 직접 반영합니다.)
+   - `--dry-run`을 제거하고 실행해 기존 SRE Agent에 Custom Tools 3종, Skills 4종, Subagents 3종, Automations 3종, Custom Instructions를 반영합니다. (`az`가 없는 로컬 환경에서는 Azure Portal Cloud Shell에서 실행하거나 아래 `[방법 B]`의 포털 UI에서 직접 반영합니다.)
 
-3. **역할별 전문 Subagent 3종 호출 및 도구·스킬 경계 확인 (`https://sre.azure.com`)**
-   - VS Code에서는 단일 코치 에이전트(`sre-hands-on-coach`)로 실습했지만, 실제 Azure SRE Agent 런타임에서는 역할별로 최소 도구와 스킬만 부여된 **전문 Subagent 3종**으로 분리되어 동작합니다.
-   - SRE Agent 포털 채팅에서 아래 3개 Subagent를 각각 호출해 허용 도구와 응답 구조가 어떻게 다른지 확인합니다.
+### [방법 B: Portal UI 직접 구성 (`https://sre.azure.com`)]
 
-   | 호출 명령 | 담당 역할 | 허용 도구 · 스킬 경계 |
-   |---|---|---|
-   | `/agent alert_rca_responder` | 경보 발화 시 장애 RCA 및 알람 마이그레이션 | `query-log-analytics`, `analyze-server-scaling`, `convert-alert-to-azure-monitor`, LAW·CLI 읽기 / 스킬: `alert-rca`, `slack-to-azure-monitor-migrator` |
-   | `/agent kql_slowquery_analyst` | 주간 MySQL Slow Query KQL 분석 및 인덱스 DDL | `query-log-analytics`, LAW 읽기만 허용(스케일·알람 도구 차단) / 스킬: `weekly-slow-query-report` |
-   | `/agent capacity_scale_advisor` | 월간 서버 Scale-up / Scale-down 용량·비용 권고 | `query-log-analytics`, `analyze-server-scaling`, LAW·CLI 읽기 / 스킬: `monthly-scale-advisor` |
+SRE Agent 포털(`https://sre.azure.com`)에서 대상 에이전트를 열고 아래 메뉴 경로로 각 구성 요소를 직접 등록하거나 확인합니다.
 
-4. **Instruction 수정 및 Before / After 비교**
-   - `sre-hands-on-coach`에게 `sre-agent/custom-instructions.md` 또는 `sre-agent/skills/alert-rca.md`의 개선 항목 1~2건(예: 사내 티켓 양식, 특정 SKU 후보군 추가)을 요청합니다.
-   - 수정 전후 동일 프롬프트로 SRE Agent 응답을 실행해 아래 항목을 비교합니다.
-     - 근거 수치(CPU P95, Slow Query 지연 등) 포함 여부
-     - 실측 vs 추정 vs 0건 vs 미조회(`G-06`) 구분 여부
-     - 변경 명령이 직접 실행되지 않고 Review/OBO 권고로만 제시되는지 여부
+| 구성 항목 | 포털 메뉴 경로 | 등록할 템플릿 / 핵심 입력 |
+|---|---|---|
+| **Custom Instructions** | `Build + configure → 확장 → 사용자 지정 지침` | `sre-agent/custom-instructions.md` (10행 이내 전역 규칙) 붙여넣기 후 저장 |
+| **Knowledge Base** | `Build + configure → 컨텍스트 → 지식 원본` | `sre-agent/knowledge/infra-inventory.md`의 `@@...@@`를 실제 리소스명으로 채워 업로드 |
+| **Custom Tools** | `Build + configure → 확장 → 도구 → 사용자 지정 도구` | `sre-agent/tools/*.py` 3종 등록 후 플레이그라운드 테스트로 출력 ≤ 1,200B 확인 |
+| **Custom Skills** | `Build + configure → 확장 → 기술 → 사용자 지정 기술` *(또는 `기술 빌더`)* | `sre-agent/skills/*.md` 4종 등록 및 연결 도구 지정 |
+| **Subagents** | `Build + configure → 에이전트 캔버스` | 아래 표 기준에 맞춰 Subagent 3종 생성 및 `tools` · `allowedSkills` 분리 지정 |
+| **Automations** | `자동화(Automation) → + Create` | `Scheduled task`(주간/월간 Cron) 또는 `HTTP trigger` 생성 후 **`Run Now`**로 즉시 실행 테스트 |
+
+### 역할별 전문 Subagent 3종 호출 및 도구·스킬 경계 확인 (`https://sre.azure.com`)
+
+VS Code에서는 단일 코치 에이전트(`sre-hands-on-coach`)로 실습했지만, 실제 Azure SRE Agent 런타임에서는 역할별로 최소 도구와 스킬만 부여된 **전문 Subagent 3종**으로 분리되어 동작합니다. SRE Agent 포털 채팅에서 아래 3개 Subagent를 각각 호출해 허용 도구와 응답 구조가 어떻게 다른지 확인합니다.
+
+| 호출 명령 | 담당 역할 | 허용 도구 (`tools`) · 스킬 (`allowedSkills`) 경계 |
+|---|---|---|
+| `/agent alert_rca_responder` | 경보 발화 시 장애 RCA 및 알람 마이그레이션 | `query-log-analytics`, `analyze-server-scaling`, `convert-alert-to-azure-monitor`, LAW·CLI 읽기 / 스킬: `alert-rca`, `slack-to-azure-monitor-migrator` |
+| `/agent kql_slowquery_analyst` | 주간 MySQL Slow Query KQL 분석 및 인덱스 DDL | `query-log-analytics`, LAW 읽기만 허용(스케일·알람 도구 차단) / 스킬: `weekly-slow-query-report` |
+| `/agent capacity_scale_advisor` | 월간 서버 Scale-up / Scale-down 용량·비용 권고 | `query-log-analytics`, `analyze-server-scaling`, LAW·CLI 읽기 / 스킬: `monthly-scale-advisor` |
+
+### Instruction 수정 및 Before / After 비교
+
+- `sre-hands-on-coach`에게 `sre-agent/custom-instructions.md` 또는 `sre-agent/skills/alert-rca.md`의 개선 항목 1~2건(예: 사내 티켓 양식, 특정 SKU 후보군 추가)을 요청합니다.
+- 수정 전후 동일 프롬프트로 SRE Agent 응답을 실행해 아래 항목을 비교합니다.
+  - 근거 수치(CPU P95, Slow Query 지연 등) 포함 여부
+  - 실측 vs 추정 vs 0건 vs 미조회(`G-06`) 구분 여부
+  - 변경 명령이 직접 실행되지 않고 Review/OBO 권고로만 제시되는지 여부
 
 ---
 
 ## Step 4. 도구 접근 정책 및 Stop Hook 검증 (10분)
+
+### [방법 A: VS Code Copilot / CLI]
 
 1. **`sre-agent/tool-access-policy.json` 확인**
    - 읽기 전용 도구만 `allow`에 등록되어 있고, `RunAzCliWriteCommands`, `RunKubectlWriteCommand`, `bash(az * delete *)`, `bash(az * remove *)`, `bash(az keyvault *)`가 `deny`에 명시되어 있는지 확인합니다.
@@ -177,3 +268,12 @@ sre-agent/tools/query-log-analytics.py 출력이 1,200 bytes 이하를 유지하
      Write-Output '서버가 느린 것 같습니다. 확인해 주세요.' `
        | python sre-agent/hooks/stop-validation-hook.py
      ```
+
+### [방법 B: Portal UI 직접 확인 (`https://sre.azure.com`)]
+
+| 확인 항목 | 포털 메뉴 경로 | 확인할 내용 |
+|---|---|---|
+| **도구 접근 권한 (Allow / Deny)** | `Build + configure → 확장 → 도구 → 고급 권한` | 읽기 도구만 허용되고 쓰기·삭제·Key Vault 도구가 차단(또는 승인 필요)으로 설정되어 있는지 확인합니다 |
+| **Stop Hook 등록 상태** | `Build + configure → 확장 → 후크` | 등록된 Hook의 이름과 활성화 상태를 확인합니다 |
+
+- **UI 제약 사항**: 커스텀 Python `Stop` Hook의 스크립트 작성과 입력/출력 단위 테스트는 `[방법 A]`의 CLI/로컬 파이썬(`stop-validation-hook.py`)에서 수행하며, 포털 UI에서는 등록 상태와 활성화 여부 확인 중심으로 사용합니다.
