@@ -1,0 +1,39 @@
+---
+name: azure-monitor-migration
+description: 기존 Slack/Grafana/Prometheus 알람 규칙을 AMBA(Azure Monitor Baseline Alerts) 기준과 대조해 Azure Monitor Metric/Log/Prometheus Rule Group Bicep과 Native Incident Platform 또는 Logic Apps 브릿지 연동안으로 대화형 변환합니다.
+---
+
+# Azure Monitor 알람 마이그레이션 스킬
+
+기존 외부 모니터링(Grafana, Prometheus, Slack Webhook) 알람 규칙을 Azure Monitor Alert와 Azure SRE Agent 연동 구조로 변환할 때 사용한다.
+
+## 1. 입력 규칙 수집
+
+- 고객의 기존 알람 정의 파일(YAML/JSON)을 받거나, 샘플이 필요하면 `sre-agent/examples/legacy-alerts.yaml`을 사용한다.
+- 각 규칙에서 대상 리소스 유형, 메트릭/쿼리, 임계치, 집계 방식, 평가 주기, 심각도, 런북 힌트를 추출한다.
+
+## 2. AMBA(Azure Monitor Baseline Alerts) 기준 대조
+
+- 대상 리소스(`Virtual Machines`, `MySQL Flexible Server`, `AKS / Managed Prometheus`)별 AMBA 권장 임계치·심각도·평가 주기와 비교한다.
+- 심각도 매핑: `critical -> Sev 1`, `warning -> Sev 2`, `info -> Sev 3`.
+- 과민한 알람(Alert Fatigue)이나 `ScheduledQueryRules`의 1분 평가 주기 제약을 점검해 `evaluationFrequency: 'PT5M'` 이상으로 조정한다.
+
+## 3. 리소스 유형별 Bicep 생성 및 문법 검증
+
+- 플랫폼 메트릭: `Microsoft.Insights/metricAlerts@2018-03-01`
+- Log Analytics KQL 경보: `Microsoft.Insights/scheduledQueryRules@2023-12-01`
+- Managed Prometheus 경보: `Microsoft.AlertsManagement/prometheusRuleGroups@2023-03-01`
+- YAML 기반 일괄 변환 시 아래 명령을 실행하고 결과를 `az bicep build`로 검증한다.
+  ```bash
+  python3 sre-agent/scripts/migrate_alerts.py \
+    --input sre-agent/examples/legacy-alerts.yaml \
+    --output-bicep /tmp/migrated-alerts.bicep \
+    --output-trigger /tmp/migrated-http-trigger.json
+  az bicep build --file /tmp/migrated-alerts.bicep --outfile /tmp/migrated-alerts.json
+  ```
+
+## 4. SRE Agent 연동 방식 결정
+
+- **Native Azure Monitor Incident Platform (프로덕션 기본 권장)**: 별도 토큰 브릿지 없이 Azure Monitor 경보에서 SRE Agent 인시던트 대응 계획을 직접 호출한다.
+- **Action Group Webhook + Logic Apps / Functions 브릿지**: 커스텀 페이로드 가공이나 멀티 채널(Slack + SRE Agent) 팬아웃이 필요할 때 사용하며, 브릿지의 Managed Identity가 `https://azuresre.dev` 대상 ARM Bearer 토큰을 발급해 HTTP Trigger를 호출한다.
+- 경보 생성/수정 시 `403` 오류가 발생하면 `Monitoring Contributor` 역할 부여 명령을 즉시 안내한다.

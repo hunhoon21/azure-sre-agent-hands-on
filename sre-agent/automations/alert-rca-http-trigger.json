@@ -1,0 +1,6 @@
+{
+  "name": "alert-rca-http-trigger",
+  "description": "Azure Monitor Metric/Log Alert(Common Alert Schema) 발화 시 즉시 장애 RCA 및 조치 권고를 생성하는 HTTP Trigger",
+  "agent": "alert_rca_responder",
+  "agentPrompt": "Azure Monitor Alert가 Fired 상태로 발화되었습니다. 워크스페이스 `@@WORKSPACE_NAME@@` (`@@WORKSPACE_CUSTOMER_ID@@`)에서 최근 1시간 VM `Perf`(`@@PEAK_VM_NAME@@` vs `@@IDLE_VM_NAME@@`), MySQL `AzureMetrics`(`@@MYSQL_SERVER_NAME@@`), `AzureDiagnostics | where Category == 'MySqlSlowLogs'`를 KQL로 조회하고 `analyze-server-scaling`을 함께 호출해 한국어 표(KST)로 1) 발화 알람 요약, 2) 실측 데이터 기반 원인 분석(RCA), 3) 즉시 실행 가능한 CLI/SQL 조치 권고(Review 승인 대상)를 작성하세요."
+}

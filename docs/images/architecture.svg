@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" font-family="'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1120" height="640" fill="#f8fafc" rx="12"/>
+
+  <!-- Header -->
+  <rect x="24" y="18" width="1072" height="54" rx="8" fill="#0f172a"/>
+  <text x="44" y="43" fill="#ffffff" font-size="18" font-weight="700">Azure SRE Agent 대화형 핸즈온 및 운영 아키텍처</text>
+  <text x="44" y="62" fill="#94a3b8" font-size="12">영역 1: VS Code Copilot + Azure MCP  |  영역 2: Azure SRE Agent 운영 구성 (BP)  |  영역 3: 선택적 샘플 데모 랩</text>
+
+  <!-- Column 1: Area 1 - VS Code Copilot + Azure MCP -->
+  <rect x="24" y="90" width="320" height="430" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="24" y="90" width="320" height="34" rx="10" fill="#1d4ed8"/>
+  <text x="40" y="112" fill="#f8fafc" font-size="13" font-weight="700">영역 1. 고객용 VS Code Copilot 핸즈온</text>
+
+  <rect x="40" y="140" width="288" height="86" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="52" y="160" fill="#1e40af" font-size="12" font-weight="700">Azure MCP Server + 공식 스킬</text>
+  <text x="52" y="178" fill="#1e3a8a" font-size="11">• .vscode/mcp.json (@azure/mcp@latest)</text>
+  <text x="52" y="195" fill="#1e3a8a" font-size="11">• skills.sh: azure-observability / kusto / diagnostics</text>
+  <text x="52" y="212" fill="#1e3a8a" font-size="11">• 403 오류 시 최소 RBAC 역할 및 CLI 즉시 안내</text>
+
+  <rect x="40" y="242" width="288" height="114" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+  <text x="52" y="262" fill="#0f172a" font-size="12" font-weight="700">대화형 핸즈온 스킬 (.github/skills/)</text>
+  <text x="52" y="281" fill="#334155" font-size="11">1. sre-hands-on-guide (사전 점검 · 단계 진행)</text>
+  <text x="52" y="299" fill="#334155" font-size="11">2. azure-monitor-migration (AMBA · Bicep 변환)</text>
+  <text x="52" y="317" fill="#334155" font-size="11">3. sre-agent-config-updater (--dry-run 검증 반영)</text>
+  <text x="52" y="340" fill="#2563eb" font-size="10.5" font-weight="600">→ 기존 고객 구독·LAW·SRE Agent에 바로 연결</text>
+
+  <rect x="40" y="372" width="288" height="130" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="52" y="392" fill="#166534" font-size="12" font-weight="700">커스텀 에이전트 (.github/agents/)</text>
+  <text x="52" y="412" fill="#14532d" font-size="11">• sre-hands-on-coach (전체 코칭 · Before/After)</text>
+  <text x="52" y="430" fill="#14532d" font-size="11">• monitor-migrator (Slack/Grafana → Azure Monitor)</text>
+  <text x="52" y="448" fill="#14532d" font-size="11">• kql-tuning-partner (단일 집계 KQL 최적화)</text>
+  <text x="52" y="472" fill="#15803d" font-size="10.5" font-weight="600">• 역할별 최소 tools 목록만 허용</text>
+  <text x="52" y="489" fill="#15803d" font-size="10.5">• apply_sre_agent.py로 기존 SRE Agent 반영</text>
+
+  <!-- Column 2: Customer Existing Azure Environment / Observability -->
+  <rect x="384" y="90" width="336" height="430" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="384" y="90" width="336" height="34" rx="10" fill="#0369a1"/>
+  <text x="400" y="112" fill="#f8fafc" font-size="13" font-weight="700">고객 기존 Azure 관측성 및 워크로드</text>
+
+  <rect x="400" y="140" width="304" height="118" rx="8" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="414" y="160" fill="#0c4a6e" font-size="12" font-weight="700">Log Analytics Workspace</text>
+  <text x="414" y="179" fill="#075985" font-size="11">• AzureDiagnostics (MySqlSlowLogs)</text>
+  <text x="414" y="197" fill="#075985" font-size="11">• Perf (Linux AMA CPU / Memory)</text>
+  <text x="414" y="215" fill="#075985" font-size="11">• AzureMetrics (MySQL CPU / Connections)</text>
+  <text x="414" y="238" fill="#0369a1" font-size="10.5" font-weight="600">→ 단일 집계 KQL 조회 (토큰 · 지연 최소화)</text>
+
+  <rect x="400" y="274" width="304" height="122" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="414" y="294" fill="#991b1b" font-size="12" font-weight="700">Azure Monitor Alerts (AMBA 기준)</text>
+  <text x="414" y="313" fill="#7f1d1d" font-size="11">• Metric Alert: VM CPU &gt; 75% / MySQL CPU &gt; 55%</text>
+  <text x="414" y="331" fill="#7f1d1d" font-size="11">• Scheduled Query: Slow Query &gt; 3건 / 5분</text>
+  <line x1="414" y1="344" x2="690" y2="344" stroke="#fecaca" stroke-width="1"/>
+  <text x="414" y="362" fill="#b91c1c" font-size="11" font-weight="600">연동: Native Incident Platform (기본 권장)</text>
+  <text x="414" y="380" fill="#7f1d1d" font-size="10.5">또는 Action Group → Logic Apps/Functions MI 브릿지</text>
+
+  <rect x="400" y="412" width="304" height="90" rx="8" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="414" y="432" fill="#9a3412" font-size="12" font-weight="700">대상 워크로드 (또는 선택 demo-lab/)</text>
+  <text x="414" y="451" fill="#7c2d12" font-size="11">• 고부하 앱 VM (vm-app-peak-01) · Scale-up 대상</text>
+  <text x="414" y="468" fill="#7c2d12" font-size="11">• 유휴 배치 VM (vm-batch-idle-01) · Scale-down 대상</text>
+  <text x="414" y="485" fill="#7c2d12" font-size="11">• MySQL Flexible Server (mysql-ops-*)</text>
+
+  <!-- Column 3: Area 2 - Azure SRE Agent Runtime -->
+  <rect x="760" y="90" width="336" height="430" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="760" y="90" width="336" height="34" rx="10" fill="#0f766e"/>
+  <text x="776" y="112" fill="#f8fafc" font-size="13" font-weight="700">영역 2. Azure SRE Agent 운영 구성 (sre-agent/)</text>
+
+  <rect x="776" y="140" width="304" height="106" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+  <text x="790" y="160" fill="#115e59" font-size="12" font-weight="700">지침 · 지식 · 스킬 역할 분리</text>
+  <text x="790" y="179" fill="#134e4a" font-size="11">• custom-instructions.md (10행 이내 · G-04~G-07)</text>
+  <text x="790" y="197" fill="#134e4a" font-size="11">• knowledge/infra-inventory.md (인프라 매핑)</text>
+  <text x="790" y="215" fill="#134e4a" font-size="11">• skills/ 4종 (RCA · SlowQuery · Scale · Migration)</text>
+  <text x="790" y="233" fill="#0f766e" font-size="10.5" font-weight="600">• 0건 조회 시 G1~G5 판정 · 403 시 [권한 없음]</text>
+
+  <rect x="776" y="262" width="304" height="114" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="790" y="282" fill="#5b21b6" font-size="12" font-weight="700">서브에이전트 · 도구(≤1.2KB) · 자동화</text>
+  <text x="790" y="301" fill="#4c1d95" font-size="11">• alert_rca_responder (HTTP Trigger)</text>
+  <text x="790" y="319" fill="#4c1d95" font-size="11">• kql_slowquery_analyst (주간 Cron)</text>
+  <text x="790" y="337" fill="#4c1d95" font-size="11">• capacity_scale_advisor (월간 Cron)</text>
+  <text x="790" y="357" fill="#6d28d9" font-size="10.5" font-weight="600">• Python 도구 3종 출력 ≤ 1,200 bytes 보장</text>
+
+  <rect x="776" y="392" width="304" height="110" rx="8" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
+  <text x="790" y="412" fill="#854d0e" font-size="12" font-weight="700">결정론적 거버넌스 및 최소 권한</text>
+  <text x="790" y="431" fill="#713f12" font-size="11">• tool-access-policy.json (쓰기·삭제·KV deny)</text>
+  <text x="790" y="449" fill="#713f12" font-size="11">• hooks/stop-validation-hook.py (필수 요소 검증)</text>
+  <text x="790" y="467" fill="#713f12" font-size="11">• UMI: 읽기 전용 (Reader / Monitoring / LAW)</text>
+  <text x="790" y="485" fill="#a16207" font-size="10.5" font-weight="600">• 변경 명령은 Review / OBO 운영자 승인 전용</text>
+
+  <!-- Arrows -->
+  <line x1="344" y1="183" x2="398" y2="183" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="348" y="174" fill="#1d4ed8" font-size="10" font-weight="600">MCP 조회</text>
+
+  <line x1="704" y1="335" x2="774" y2="310" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <text x="708" y="305" fill="#b91c1c" font-size="10" font-weight="600">경보 트리거</text>
+
+  <line x1="774" y1="195" x2="706" y2="195" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="713" y="186" fill="#334155" font-size="10" font-weight="600">단일 KQL</text>
+
+  <!-- Bottom Banner: Area 3 Optional Demo Lab -->
+  <rect x="24" y="538" width="1072" height="82" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="44" y="563" fill="#0f172a" font-size="13" font-weight="700">영역 3 (선택). CSA 데모 · 사전 검증용 샘플 랩 (demo-lab/)</text>
+  <text x="44" y="584" fill="#475569" font-size="11.5">• 기존 환경이 없는 경우에만 deploy.sh(rg-sre-ops-lab) → seed_sample_db.py → load_generator.py → verify_e2e.py → cleanup.sh 실행</text>
+  <text x="44" y="604" fill="#475569" font-size="11.5">• 고객 현장 핸즈온에서는 demo-lab/ 배포 없이 영역 1(.vscode/, .github/)과 영역 2(sre-agent/)만으로 기존 SRE Agent에 즉시 적용</text>
+</svg>

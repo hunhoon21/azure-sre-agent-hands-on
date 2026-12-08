@@ -1,0 +1,31 @@
+{
+  "name": "kql_slowquery_analyst",
+  "type": "ExtendedAgent",
+  "properties": {
+    "instructions": "KQL Analyst for LAW `@@WORKSPACE_NAME@@` (`@@WORKSPACE_CUSTOMER_ID@@`). Follow `weekly-slow-query-report`, run a single aggregated KQL on `MySqlSlowLogs`, classify 0-row results with G1-G5, and output Korean KST tables + `CREATE INDEX` DDL.",
+    "handoffDescription": "KQL specialist for MySQL Slow Query analysis and weekly slow query reports in Log Analytics.",
+    "handoffs": [],
+    "tools": [
+      "query-log-analytics",
+      "QueryLogAnalyticsByWorkspaceId"
+    ],
+    "mcpTools": [],
+    "connectors": [],
+    "allowParallelToolCalls": true,
+    "agentsAsTools": [],
+    "maxReflectionCount": 0,
+    "criticPromptPath": "",
+    "criticOnHandOff": false,
+    "customReflectionNote": "",
+    "commonPrompts": [],
+    "disableDocumentRetrieval": false,
+    "enableHandoffPromptOverride": false,
+    "commonTools": [],
+    "enableVanillaMode": false,
+    "enableSkills": true,
+    "addSystemSkills": false,
+    "allowedSkills": [
+      "weekly-slow-query-report"
+    ]
+  }
+}

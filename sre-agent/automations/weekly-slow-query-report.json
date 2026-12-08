@@ -1,0 +1,7 @@
+{
+  "name": "weekly-slow-query-report",
+  "description": "매주 월요일 09:00 UTC에 Log Analytics MySqlSlowLogs를 KQL로 분석해 주간 슬로우 쿼리 리포트 및 CREATE INDEX DDL 권고를 생성합니다.",
+  "cronExpression": "0 9 * * 1",
+  "agent": "kql_slowquery_analyst",
+  "agentPrompt": "주간 MySQL 슬로우 쿼리 리포트를 작성하세요. `query-log-analytics`와 `QueryLogAnalyticsByWorkspaceId`(Workspace ID: `@@WORKSPACE_CUSTOMER_ID@@`)를 사용해 `@@MYSQL_SERVER_NAME@@`의 실제 `AzureDiagnostics | where Category == 'MySqlSlowLogs'` 데이터를 조회하고, Top 슬로우 쿼리 지문별 실행 횟수, 평균/P95/최대 지연(초), 평균 스캔 행 수(`rows_examined_d`), 정확한 `CREATE INDEX` DDL 및 예상 개선 효과를 한국어 마크다운 표(KST)로 정리하세요."
+}

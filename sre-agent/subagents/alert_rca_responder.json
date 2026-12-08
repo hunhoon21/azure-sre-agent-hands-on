@@ -1,0 +1,35 @@
+{
+  "name": "alert_rca_responder",
+  "type": "ExtendedAgent",
+  "properties": {
+    "instructions": "Incident SRE Responder for `@@RESOURCE_GROUP@@` (LAW `@@WORKSPACE_NAME@@`, ID `@@WORKSPACE_CUSTOMER_ID@@`). Follow `alert-rca`, apply G1-G5 on empty data, and return concise Korean KST RCA tables with Review-only CLI/SQL.",
+    "handoffDescription": "Handles fired Azure Monitor Alerts for application VMs and MySQL, performs automated RCA with Log Analytics evidence, and assists Slack-to-Azure-Monitor alert migration.",
+    "handoffs": [],
+    "tools": [
+      "query-log-analytics",
+      "analyze-server-scaling",
+      "convert-alert-to-azure-monitor",
+      "QueryLogAnalyticsByWorkspaceId",
+      "RunAzCliReadCommands"
+    ],
+    "mcpTools": [],
+    "connectors": [],
+    "allowParallelToolCalls": true,
+    "agentsAsTools": [],
+    "maxReflectionCount": 0,
+    "criticPromptPath": "",
+    "criticOnHandOff": false,
+    "customReflectionNote": "",
+    "commonPrompts": [],
+    "disableDocumentRetrieval": false,
+    "enableHandoffPromptOverride": false,
+    "commonTools": [],
+    "enableVanillaMode": false,
+    "enableSkills": true,
+    "addSystemSkills": false,
+    "allowedSkills": [
+      "alert-rca",
+      "slack-to-azure-monitor-migrator"
+    ]
+  }
+}

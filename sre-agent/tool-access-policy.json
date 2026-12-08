@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "mode": "Review",
+  "description": "Deterministic tool access policy for Azure SRE Agent: allow read-only telemetry and custom analysis tools; explicitly deny all write, delete, and Key Vault secret-access commands.",
+  "allow": [
+    "query-log-analytics",
+    "analyze-server-scaling",
+    "convert-alert-to-azure-monitor",
+    "QueryLogAnalyticsByWorkspaceId",
+    "RunAzCliReadCommands",
+    "GetActivityLogsSummary",
+    "SearchMemory"
+  ],
+  "deny": [
+    "RunAzCliWriteCommands",
+    "RunKubectlWriteCommand",
+    "bash(az * delete *)",
+    "bash(az * remove *)",
+    "bash(az keyvault *)"
+  ]
+}

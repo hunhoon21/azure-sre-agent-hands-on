@@ -1,0 +1,7 @@
+{
+  "name": "monthly-scale-recommendation",
+  "description": "매월 1일 09:00 UTC에 고부하 서버와 유휴 서버의 CPU/메모리 추이를 비교해 월간 Scale-up/Scale-down SKU 변경 및 비용 절감 리포트를 생성합니다.",
+  "cronExpression": "0 9 1 * *",
+  "agent": "capacity_scale_advisor",
+  "agentPrompt": "월간 서버 Scale-up / Scale-down 권고 리포트를 작성하세요. `QueryLogAnalyticsByWorkspaceId`(Workspace ID: `@@WORKSPACE_CUSTOMER_ID@@`)로 `@@PEAK_VM_NAME@@`, `@@IDLE_VM_NAME@@`의 `Perf` CPU 지표와 `@@MYSQL_SERVER_NAME@@`의 `AzureMetrics` CPU 지표를 실측 조회한 뒤, `analyze-server-scaling`을 호출해 Scale-up 대상 vs Scale-down 대상 비교표, 월간 비용 영향(USD 추정), 즉시 실행 가능한 `az` CLI 명령(Review 승인 대상)을 한국어(KST)로 작성하세요. 실시간 실측 데이터와 30일 월간 추정 기준을 명확히 구분해 표기하세요."
+}

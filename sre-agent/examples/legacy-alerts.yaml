@@ -1,0 +1,67 @@
+# Legacy Grafana + Slack Alert Rules (Sample)
+# Migration source for sre-agent/scripts/migrate_alerts.py -> Azure Monitor Alerts + SRE Agent HTTP Trigger
+version: 1
+source_platform: grafana-slack
+slack_channel: "#liveops-alerts"
+environment: production-eastus2
+rules:
+  - id: legacy-app-worker-cpu-spike
+    name: "[App-Worker] Peak Application Worker CPU > 75%"
+    severity: critical
+    alert_type: metric
+    target_resource_type: Microsoft.Compute/virtualMachines
+    target_resource_name: vm-app-peak-01
+    metric_name: "Percentage CPU"
+    operator: GreaterThan
+    threshold: 75
+    aggregation: Average
+    window_minutes: 5
+    evaluation_minutes: 1
+    slack_webhook_legacy: "https://hooks.slack.com/services/T00000000/B00000000/REDACTED"
+    runbook_hint: "Check peak worker VM CPU saturation and evaluate Scale-up from Standard_D2ads_v6 to Standard_D4ds_v7."
+
+  - id: legacy-mysql-cpu-surge
+    name: "[App-DB] MySQL Primary CPU > 55%"
+    severity: critical
+    alert_type: metric
+    target_resource_type: Microsoft.DBforMySQL/flexibleServers
+    target_resource_name: mysql-ops-primary
+    metric_name: "cpu_percent"
+    operator: GreaterThan
+    threshold: 55
+    aggregation: Average
+    window_minutes: 5
+    evaluation_minutes: 1
+    slack_webhook_legacy: "https://hooks.slack.com/services/T00000000/B00000000/REDACTED"
+    runbook_hint: "Inspect MySqlSlowLogs in Log Analytics for unindexed order_events or item_transactions scans."
+
+  - id: legacy-mysql-connections-high
+    name: "[App-DB] MySQL Active Connections > 120"
+    severity: warning
+    alert_type: metric
+    target_resource_type: Microsoft.DBforMySQL/flexibleServers
+    target_resource_name: mysql-ops-primary
+    metric_name: "active_connections"
+    operator: GreaterThan
+    threshold: 120
+    aggregation: Maximum
+    window_minutes: 5
+    evaluation_minutes: 1
+    slack_webhook_legacy: "https://hooks.slack.com/services/T00000000/B00000000/REDACTED"
+    runbook_hint: "Check connection pool exhaustion from application workers and long-running lock waits."
+
+  - id: legacy-slow-query-burst
+    name: "[App-DB] MySQL Slow Query Surge (>3 queries / 5m)"
+    severity: warning
+    alert_type: log_query
+    target_resource_type: Microsoft.OperationalInsights/workspaces
+    target_resource_name: law-ops-primary
+    kql_query: 'AzureDiagnostics | where Category == "MySqlSlowLogs" | summarize SlowQueryCount = count()'
+    measure_column: SlowQueryCount
+    operator: GreaterThan
+    threshold: 3
+    aggregation: Maximum
+    window_minutes: 5
+    evaluation_minutes: 5
+    slack_webhook_legacy: "https://hooks.slack.com/services/T00000000/B00000000/REDACTED"
+    runbook_hint: "Run KQL fingerprint analysis on AzureDiagnostics(MySqlSlowLogs) and recommend composite CREATE INDEX DDL."

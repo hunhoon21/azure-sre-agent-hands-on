@@ -1,0 +1,33 @@
+{
+  "name": "capacity_scale_advisor",
+  "type": "ExtendedAgent",
+  "properties": {
+    "instructions": "Capacity Advisor for `@@RESOURCE_GROUP@@` (LAW `@@WORKSPACE_NAME@@`, ID `@@WORKSPACE_CUSTOMER_ID@@`). Follow `monthly-scale-advisor`, query live VM `Perf` and MySQL `AzureMetrics`, call `analyze-server-scaling`, separate observed metrics from PAYG estimates, and output Korean KST tables + Review-only `az` CLI.",
+    "handoffDescription": "Monthly server capacity and FinOps advisor that compares high-load servers against idle servers to recommend Scale-up and Scale-down actions.",
+    "handoffs": [],
+    "tools": [
+      "query-log-analytics",
+      "analyze-server-scaling",
+      "QueryLogAnalyticsByWorkspaceId",
+      "RunAzCliReadCommands"
+    ],
+    "mcpTools": [],
+    "connectors": [],
+    "allowParallelToolCalls": true,
+    "agentsAsTools": [],
+    "maxReflectionCount": 0,
+    "criticPromptPath": "",
+    "criticOnHandOff": false,
+    "customReflectionNote": "",
+    "commonPrompts": [],
+    "disableDocumentRetrieval": false,
+    "enableHandoffPromptOverride": false,
+    "commonTools": [],
+    "enableVanillaMode": false,
+    "enableSkills": true,
+    "addSystemSkills": false,
+    "allowedSkills": [
+      "monthly-scale-advisor"
+    ]
+  }
+}

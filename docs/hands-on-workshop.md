@@ -1,0 +1,110 @@
+# 대화형 핸즈온 워크숍 가이드
+
+고객이 이미 보유한 Azure 환경과 Azure SRE Agent에 VS Code GitHub Copilot Agent를 연결해 **60~90분 내로 실전 구성과 검증을 완료하는 대화형 진행 시나리오**다.
+
+## 진행 순서 요약
+
+| 단계 | 소요 시간 | 사용 에이전트 / 스킬 | 핵심 산출물 |
+|---|---|---|---|
+| **Step 0. 사전 점검 & 환경 탐색** | 10분 | `sre-hands-on-coach` (`sre-hands-on-guide`) | 구독·LAW·기존 SRE Agent 인벤토리 및 RBAC 점검 완료 |
+| **Step 1. Alert 마이그레이션** | 20분 | `monitor-migrator` (`azure-monitor-migration`) | 기존 Slack/Grafana 규칙 → AMBA 대조표 + Azure Monitor Bicep + `az bicep build` 통과 |
+| **Step 2. KQL 튜닝 & 도구 반영** | 20분 | `kql-tuning-partner` (`azure-kusto` + Azure MCP) | 단일 집계 KQL + `sre-agent/tools/query-log-analytics.py` 반영 (≤1.2KB) |
+| **Step 3. 기존 SRE Agent 반영 & Instruction 튜닝** | 25분 | `sre-hands-on-coach` (`sre-agent-config-updater`) | `--dry-run` 검증 → 기존 SRE Agent 반영 → Before/After 비교표 |
+| **Step 4. 권한·정책·Stop Hook 검증** | 10분 | `sre-hands-on-coach` | `tool-access-policy.json` deny 확인 + `stop-validation-hook.py` 통과/거부 검증 |
+
+---
+
+## Step 0. 사전 점검 및 기존 환경 탐색 (10분)
+
+VS Code Copilot Chat에서 `sre-hands-on-coach`를 선택하고 아래 프롬프트로 시작한다.
+
+```text
+sre-hands-on-guide 스킬 순서대로 내 현재 Azure 로그인, Azure MCP 연결, skills.sh 설치 여부를 점검하고,
+대상 리소스 그룹의 Log Analytics Workspace(Customer ID 포함)와 기존 Azure SRE Agent 엔드포인트를 표로 정리해줘.
+```
+
+- 권한 부족(`403`)이 뜨면 에이전트가 제시하는 최소 역할(`Reader`, `Log Analytics Reader`, `SRE Agent Administrator`)을 확인하고 부여한다.
+- 조회된 값(`RG_NAME`, `LOCATION`, `WORKSPACE_NAME`, `WORKSPACE_CUSTOMER_ID`, `SRE_AGENT_ENDPOINT`, 대상 VM/DB명)을 확정한다.
+
+---
+
+## Step 1. 기존 알람 → Azure Monitor Alert 마이그레이션 (20분)
+
+Copilot Chat에서 `monitor-migrator`를 선택한다. 고객의 기존 YAML/JSON 규칙을 넣거나, 기본 샘플(`sre-agent/examples/legacy-alerts.yaml`)로 진행한다.
+
+```text
+sre-agent/examples/legacy-alerts.yaml 규칙을 AMBA(Azure Monitor Baseline Alerts) 기준으로 대조하고,
+Azure Monitor Alert Bicep과 SRE Agent HTTP Trigger 초안을 생성한 뒤 az bicep build로 문법까지 검증해줘.
+Native Incident Platform과 Logic Apps 브릿지 중 우리 환경에 맞는 연동 방식도 비교해줘.
+```
+
+직접 CLI로 일괄 변환 및 문법 검증을 실행할 수도 있다.
+
+```bash
+python3 sre-agent/scripts/migrate_alerts.py \
+  --input sre-agent/examples/legacy-alerts.yaml \
+  --output-bicep /tmp/migrated-alerts.bicep \
+  --output-trigger /tmp/migrated-http-trigger.json
+
+az bicep build --file /tmp/migrated-alerts.bicep --outfile /tmp/migrated-alerts.json
+```
+
+---
+
+## Step 2. Azure MCP 기반 KQL 튜닝 (20분)
+
+Copilot Chat에서 `kql-tuning-partner`를 선택한다.
+
+```text
+Azure MCP로 내 Log Analytics Workspace의 AzureDiagnostics, Perf, AzureMetrics 테이블 스키마를 확인하고,
+원본 로그 전량 대신 단일 집계(summarize, percentile)로 토큰을 줄인 Slow Query 및 VM CPU KQL을 작성해줘.
+sre-agent/tools/query-log-analytics.py 출력이 1,200 bytes 이하를 유지하는지도 함께 검증해줘.
+```
+
+- Linux AMA `Perf` 테이블에서 `InstanceName == '_Total'`이 없을 수 있으므로 `ObjectName == 'Processor' and CounterName == '% Processor Time'` 기준 집계를 확인한다.
+- 조회 결과가 0건인 경우 `G1~G5` 데이터 부재 분류(수집 지연, 리소스 중지, DCR 중단, 미지원 메트릭, 평가 구간 오류)가 적용되는지 점검한다.
+
+---
+
+## Step 3. 기존 SRE Agent 구성 반영 및 Instruction 튜닝 (25분)
+
+1. **사전 `--dry-run` 검증**
+   ```bash
+   python3 sre-agent/scripts/apply_sre_agent.py --dry-run \
+     --sre-endpoint "https://<your-sre-agent>.eastus2.azuresre.ai" \
+     --resource-group "<RG_NAME>" \
+     --location "<LOCATION>" \
+     --workspace-name "<LAW_NAME>" \
+     --workspace-id "<LAW_CUSTOMER_ID>" \
+     --mysql-server "<MYSQL_NAME>" \
+     --peak-vm "<PEAK_VM_NAME>" \
+     --idle-vm "<IDLE_VM_NAME>"
+   ```
+   출력에서 `"unresolvedPlaceholders": 0`과 도구·스킬·서브에이전트 개수를 확인한다.
+
+2. **기존 SRE Agent 반영**
+   - `--dry-run`을 제거하고 실행해 기존 SRE Agent에 Custom Tools 3종, Skills 4종, Subagents 3종, Automations 3종, Custom Instructions를 반영한다.
+
+3. **Instruction 수정 및 Before / After 비교**
+   - `sre-hands-on-coach`에게 `sre-agent/custom-instructions.md` 또는 `sre-agent/skills/alert-rca.md`의 개선 항목 1~2건(예: 고객사 사내 티켓 양식, 특정 SKU 후보군 추가)을 요청한다.
+   - 수정 전후 동일 프롬프트로 SRE Agent 응답을 실행해 아래 항목을 비교한다.
+     - 근거 수치(CPU P95, Slow Query 지연 등) 포함 여부
+     - 실측 vs 추정 vs 0건 vs 미조회(`G-06`) 구분 여부
+     - 변경 명령이 직접 실행되지 않고 Review/OBO 권고로만 제시되는지 여부
+
+---
+
+## Step 4. 도구 접근 정책 및 Stop Hook 검증 (10분)
+
+1. **`sre-agent/tool-access-policy.json` 확인**
+   - 읽기 전용 도구만 `allow`에 등록되어 있고, `RunAzCliWriteCommands`, `RunKubectlWriteCommand`, `bash(az * delete *)`, `bash(az * remove *)`, `bash(az keyvault *)`가 `deny`에 명시되어 있는지 확인한다.
+2. **`sre-agent/hooks/stop-validation-hook.py` 단위 검증**
+   ```bash
+   # 정상 보고서 -> {"ok": true}
+   echo '실측 CPU P95 92.1% 확인. 권고: az vm resize -g rg-ops -n vm-app-peak-01 --size Standard_D4ds_v7' \
+     | python3 sre-agent/hooks/stop-validation-hook.py
+
+   # 근거·명령 누락 보고서 -> {"ok": false, "reason": "..."}
+   echo '서버가 느린 것 같습니다. 확인해 주세요.' \
+     | python3 sre-agent/hooks/stop-validation-hook.py
+   ```
