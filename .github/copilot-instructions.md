@@ -6,7 +6,7 @@
    - `.vscode/mcp.json`: 공식 Azure MCP Server (`@azure/mcp@latest`, `npx` 환경용)
    - `.vscode/extensions.json`: `npx` 없이 사용할 수 있는 VS Code 공식 추천 확장 (`ms-azuretools.vscode-azure-mcp-server`, `ms-azuretools.vscode-bicep`, `github.copilot`, `github.copilot-chat`)
    - `.github/skills/`: 대화형 핸즈온 가이드(`sre-hands-on-guide`), 알람 마이그레이션(`azure-monitor-migration`), 기존 SRE Agent 구성 반영(`sre-agent-config-updater`)
-   - `.github/agents/`: `sre-hands-on-coach`, `monitor-migrator`, `kql-tuning-partner`
+   - `.github/agents/`: `sre-hands-on-coach` (단일 코치 에이전트 + 스킬 전환; 역할별 전문 에이전트 분리는 `sre-agent/subagents/`의 Azure SRE Agent Subagent 3종으로 구성)
 2. **영역 2 — SRE Agent 운영 구성 (`sre-agent/`)**
    - `sre-agent/custom-instructions.md`, `knowledge/`, `tool-access-policy.json`, `hooks/`, `tools/`, `skills/`, `subagents/`, `automations/`
    - `sre-agent/scripts/apply_sre_agent.py`: 기존 SRE Agent에 `--dry-run` 검증 후 안전하게 반영

@@ -9,7 +9,8 @@ Azure SRE Agent 핸즈온 저장소는 **개발자·운영자 워크스테이션
 ### 영역 1: VS Code Copilot Agent + Azure MCP (`.vscode/`, `.github/`)
 
 - `.vscode/mcp.json`의 `@azure/mcp@latest` 서버와 `skills.sh` 공식 Azure 관측성 스킬(`azure-observability`, `azure-kusto`, `azure-diagnostics`)을 통해 구독 내 리소스와 Log Analytics Workspace를 직접 조회합니다.
-- `.github/skills/`(대화형 가이드, 알람 마이그레이션, SRE Agent 구성 업데이트)와 `.github/agents/`(`sre-hands-on-coach`, `monitor-migrator`, `kql-tuning-partner`)가 운영 환경에 맞는 KQL·Bicep·Instruction을 대화형으로 설계합니다.
+- `.github/skills/`(대화형 가이드, 알람 마이그레이션, SRE Agent 구성 업데이트)와 단일 코치 에이전트(`.github/agents/sre-hands-on-coach.agent.md`)가 단계별 스킬을 전환하며 운영 환경에 맞는 KQL·Bicep·Instruction을 대화형으로 설계합니다.
+- 반면 실제 운영 런타임의 **역할별 전문 에이전트 분리**는 영역 2(`sre-agent/subagents/`)의 Azure SRE Agent Subagent 3종으로 구성해 도구·스킬 경계를 명확히 대비합니다.
 
 ### 영역 2: Azure SRE Agent 운영 구성 (`sre-agent/`)
 

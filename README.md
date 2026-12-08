@@ -8,7 +8,7 @@ VS Code GitHub Copilot Agent, 공식 Azure MCP Server, Microsoft 공식 Azure �
 
 | 영역 | 경로 | 활용 대상 | 역할 |
 |---|---|---|---|
-| **영역 1. 대화형 핸즈온** | `.vscode/`, `.github/` | 운영팀 · 실습 참여자 | VS Code Copilot Agent + Azure MCP(`.vscode/mcp.json` 또는 공식 추천 확장 `.vscode/extensions.json`) + 대화형 스킬 3종 + 커스텀 에이전트 3종으로 사전 점검, 환경 탐색, 알람 변환, SRE Agent 구성 업데이트를 진행합니다 |
+| **영역 1. 대화형 핸즈온** | `.vscode/`, `.github/` | 운영팀 · 실습 참여자 | VS Code Copilot 단일 코치 에이전트(`sre-hands-on-coach`) + Azure MCP(`.vscode/mcp.json` 또는 공식 추천 확장 `.vscode/extensions.json`) + 대화형 스킬 3종으로 사전 점검, 환경 탐색, 알람 변환, SRE Agent 구성 업데이트를 진행합니다 |
 | **영역 2. SRE Agent 운영 구성** | `sre-agent/` | Azure SRE Agent | 모범 사례가 반영된 중립 템플릿(`custom-instructions.md`, `knowledge/`, `tools/`, `skills/`, `subagents/`, `automations/`, `tool-access-policy.json`, `hooks/`) 및 기존 SRE Agent 반영 스크립트(`apply_sre_agent.py`)입니다 |
 | **영역 3. 샘플 데모 랩 (선택)** | `demo-lab/` | 데모 · 사전 검증 | 테스트할 기존 환경이 없을 때만 바닥부터 VM·MySQL·Log Analytics·SRE Agent를 배포하고 부하 생성·E2E 검증을 수행하는 선택 영역입니다 |
 
@@ -49,7 +49,7 @@ Windows(PowerShell)와 macOS/Linux(Bash) 모두에서 동일하게 진행할 수
    - `npx`가 설치된 환경은 `.vscode/mcp.json`의 `@azure/mcp@latest` 서버 시작을 허용합니다.
    - `npx`가 없는 환경은 `.vscode/extensions.json`의 추천 확장인 **Azure MCP Server**(`ms-azuretools.vscode-azure-mcp-server`)를 설치해 바로 연결합니다.
 4. **Copilot Chat에서 대화형 핸즈온 시작**
-   - 에이전트 선택창에서 `sre-hands-on-coach`(전체 진행), `monitor-migrator`(알람 변환), `kql-tuning-partner`(KQL 최적화) 중 하나를 선택합니다.
+   - 에이전트 선택창에서 **`sre-hands-on-coach`** 단일 코치 에이전트를 선택합니다(단계별로 `.github/skills/` 3종과 공식 `skills.sh` 스킬을 자동 전환해 안내하며, 역할별 전문 에이전트 분리는 Azure SRE Agent 측 Subagent 3종에서 실습합니다).
    - 첫 프롬프트 예시: `"sre-hands-on-guide 스킬에 따라 내 구독의 Log Analytics와 기존 SRE Agent를 점검하고 핸즈온을 시작해줘."`
 
 상세 설정 및 도구 미설치 환경 대체 경로는 [공식 스킬 및 Azure MCP 설정 가이드](docs/skills-and-mcp-setup.md), 시나리오별 진행 절차는 [대화형 핸즈온 워크숍 가이드](docs/hands-on-workshop.md)를 참고하시기 바랍니다.
@@ -62,19 +62,19 @@ Windows(PowerShell)와 macOS/Linux(Bash) 모두에서 동일하게 진행할 수
 
 이미 Azure 구독, Log Analytics Workspace, Azure SRE Agent가 구성되어 있다면 별도 인프라를 배포하지 않고 바로 실습합니다. 상세 절차는 [대화형 핸즈온 워크숍 가이드](docs/hands-on-workshop.md)에서 확인하실 수 있습니다.
 
-| 단계 | 사용 에이전트 / 도구 | 주요 내용 |
+| 단계 | 사용 에이전트 / 스킬 | 주요 내용 |
 |---|---|---|
-| **Step 0. 사전 점검 · 환경 탐색** | `sre-hands-on-coach` | OS·도구(`az`, `npx`, `python`) 점검, Azure MCP로 구독·LAW·기존 SRE Agent 탐색 및 RBAC 확인 |
-| **Step 1. 알람 마이그레이션** | `monitor-migrator` | 기존 Slack/Grafana 알람 YAML을 AMBA 기준과 대조해 Azure Monitor Alert Bicep으로 변환 (`PyYAML` 필요 시 `pip install -r requirements.txt`) |
-| **Step 2. KQL 튜닝** | `kql-tuning-partner` | Azure MCP로 테이블 스키마 확인 후 단일 집계 KQL 작성 및 `sre-agent/tools/`(≤1.2KB) 반영 |
-| **Step 3. SRE Agent 반영 · Instruction 튜닝** | `sre-hands-on-coach`, `apply_sre_agent.py` | `--dry-run` 검증 후 기존 SRE Agent에 구성 반영 및 Instruction 수정 전후(Before/After) 비교 |
+| **Step 0. 사전 점검 · 환경 탐색** | `sre-hands-on-coach` (`sre-hands-on-guide`) | OS·도구(`az`, `npx`, `python`) 점검, Azure MCP로 구독·LAW·기존 SRE Agent 탐색 및 RBAC 확인 |
+| **Step 1. 알람 마이그레이션** | `sre-hands-on-coach` (`azure-monitor-migration`) | 기존 Slack/Grafana 알람 YAML을 AMBA 기준과 대조해 Azure Monitor Alert Bicep으로 변환·배포 (`PyYAML` 필요 시 `pip install -r requirements.txt`) |
+| **Step 2. KQL 튜닝** | `sre-hands-on-coach` (`azure-kusto` + Azure MCP) | Azure MCP로 테이블 스키마 확인 후 단일 집계 KQL 작성 및 `sre-agent/tools/`(≤1.2KB) 반영 |
+| **Step 3. SRE Agent 반영 · Subagent 3종 테스트** | `sre-hands-on-coach` (`sre-agent-config-updater`, `apply_sre_agent.py`) | `--dry-run` 검증 후 기존 SRE Agent에 구성 반영, 포털에서 역할별 전문 Subagent 3종 호출 및 Instruction Before/After 비교 |
 | **Step 4. 정책 · `Stop` Hook 검증** | `sre-hands-on-coach` | `tool-access-policy.json` 쓰기 차단 규칙 확인 및 `stop-validation-hook.py` 통과/거부 검증 |
 
 ### 경로 B — 테스트 환경이 없을 때 바닥부터 샘플 랩 구축 (선택)
 
 테스트할 기존 Azure 환경이 없거나 사전 검증용 환경을 새로 만들어야 할 때만 사용합니다. 상세 절차는 [샘플 데모 랩 가이드](demo-lab/README.md)를 참고하시기 바랍니다.
 
-1. **샘플 인프라 배포**: `./demo-lab/scripts/deploy.sh` (Windows: `.\demo-lab\scripts\deploy.ps1`)로 `rg-sre-ops-lab`에 VM 2대·MySQL·Log Analytics·SRE Agent·경보 3종을 배포합니다.
+1. **샘플 인프라 배포**: `./demo-lab/scripts/deploy.sh` (Windows: `.\demo-lab\scripts\deploy.ps1`)로 `rg-sre-ops-lab`에 기반 인프라(VM 2대·MySQL·Log Analytics·SRE Agent, 초기 경보 0개)를 배포합니다.
 2. **SRE Agent 구성 반영**: `python3 sre-agent/scripts/apply_sre_agent.py --dry-run` 검증 후 실반영합니다 (Windows: `python`).
 3. **샘플 DB 시딩**: `pip install -r demo-lab/requirements.txt` 설치 후 `demo-lab/scripts/seed_sample_db.py`를 실행합니다. *(알람 마이그레이션 스크립트 의존성은 루트 [requirements.txt](requirements.txt)를 사용합니다.)*
 4. **부하 및 슬로우 쿼리 생성**: `demo-lab/scripts/load_generator.py`로 VM 피크 부하와 MySQL Slow Query를 발생시킵니다.

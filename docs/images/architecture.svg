@@ -40,11 +40,11 @@
   <text x="52" y="340" fill="#2563eb" font-size="10.5" font-weight="600">→ 구독 내 LAW·SRE Agent에 바로 연결</text>
 
   <rect x="40" y="372" width="288" height="130" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
-  <text x="52" y="392" fill="#166534" font-size="12" font-weight="700">커스텀 에이전트 (.github/agents/)</text>
-  <text x="52" y="412" fill="#14532d" font-size="11">• sre-hands-on-coach (전체 코칭 · Before/After)</text>
-  <text x="52" y="430" fill="#14532d" font-size="11">• monitor-migrator (Slack/Grafana → Azure Monitor)</text>
-  <text x="52" y="448" fill="#14532d" font-size="11">• kql-tuning-partner (단일 집계 KQL 최적화)</text>
-  <text x="52" y="472" fill="#15803d" font-size="10.5" font-weight="600">• 역할별 최소 tools 목록만 허용</text>
+  <text x="52" y="392" fill="#166534" font-size="12" font-weight="700">단일 코치 에이전트 (.github/agents/)</text>
+  <text x="52" y="412" fill="#14532d" font-size="11">• sre-hands-on-coach (Step 0~4 단일 진행)</text>
+  <text x="52" y="430" fill="#14532d" font-size="11">• 단계별 .github/skills/ 3종 · skills.sh 전환</text>
+  <text x="52" y="448" fill="#14532d" font-size="11">• tools: read, search, edit, runInTerminal, azure/*</text>
+  <text x="52" y="472" fill="#15803d" font-size="10.5" font-weight="600">• 역할별 전문 분리는 SRE Agent Subagent 3종</text>
   <text x="52" y="489" fill="#15803d" font-size="10.5">• apply_sre_agent.py로 기존 SRE Agent 반영</text>
 
   <!-- Column 2: Customer Existing Azure Environment / Observability -->

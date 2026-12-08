@@ -41,11 +41,11 @@ description: 대화형으로 Azure SRE Agent 핸즈온을 단계별 진행합니
 
 사용자에게 아래 3가지 시나리오 중 시작할 항목을 선택하게 하고 단계별로 실행한다.
 
-| 시나리오 | 핵심 활동 | 연계 스킬 / 에이전트 |
+| 시나리오 | 핵심 활동 | 로드할 스킬 / 도구 |
 |---|---|---|
-| **A. 알람 마이그레이션** | 기존 Slack/Grafana 알람 YAML을 AMBA 기준 대조 후 Azure Monitor Bicep + SRE Agent 연동안으로 변환 | `azure-monitor-migration` / `monitor-migrator` |
-| **B. KQL 튜닝 및 Slow Query 분석** | Azure MCP로 Log Analytics 스키마 탐색 후 단일 집계 KQL 작성 및 `sre-agent/tools/` 반영 | `kql-tuning-partner` |
-| **C. SRE Agent 구성 반영 및 정책 점검** | `sre-agent/` BP 템플릿(Instructions, Knowledge, Skills, Subagents, Tool Policy, Stop Hook)을 `--dry-run` 검증 후 기존 SRE Agent에 반영 | `sre-agent-config-updater` |
+| **A. 알람 마이그레이션** | 기존 Slack/Grafana 알람 YAML을 AMBA 기준 대조 후 Azure Monitor Bicep + SRE Agent 연동안으로 변환 및 배포 | `azure-monitor-migration`, `azure-observability` |
+| **B. KQL 튜닝 및 Slow Query 분석** | Azure MCP로 Log Analytics 스키마 탐색 후 단일 집계 KQL 작성 및 `sre-agent/tools/` 반영 | `azure-kusto`, `azure-diagnostics`, `azure/*` MCP |
+| **C. SRE Agent 구성 반영 및 전문 Subagent 3종 검증** | `sre-agent/` BP 템플릿을 `--dry-run` 검증 후 기존 SRE Agent에 반영하고 포털에서 Subagent 3종(`alert_rca_responder`, `kql_slowquery_analyst`, `capacity_scale_advisor`) 호출·검증 | `sre-agent-config-updater` |
 
 ## Step 3: Instruction 수정 및 Before / After 검증
 

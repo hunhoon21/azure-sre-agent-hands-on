@@ -98,7 +98,7 @@ VS Code GitHub Copilot Agent가 구독 내 Azure 리소스·Log Analytics Worksp
 
 1. VS Code에서 저장소 루트를 엽니다.
 2. `.vscode/mcp.json`의 `azure` 서버를 시작(신뢰 승인)합니다.
-3. Copilot Chat에서 `sre-hands-on-coach` 또는 `kql-tuning-partner`를 선택한 뒤 `"내 구독의 리소스 그룹과 Log Analytics Workspace 목록을 조회해줘"`로 연결을 확인합니다.
+3. Copilot Chat에서 `sre-hands-on-coach`를 선택한 뒤 `"내 구독의 리소스 그룹과 Log Analytics Workspace 목록을 조회해줘"`로 연결을 확인합니다.
 
 ### 트러블슈팅: Azure MCP가 실행 중인데 커스텀 에이전트에 도구가 보이지 않을 때
 
@@ -111,7 +111,7 @@ VS Code GitHub Copilot Agent가 구독 내 Azure 리소스·Log Analytics Worksp
 
 | 누락된 도구 | 기본 경로 | 대체 진행 경로 (설치 불필요) |
 |---|---|---|
-| **`npx` (Node.js) 없음** | `.vscode/mcp.json` + `npx skills add ...` | • **Azure MCP**: VS Code 공식 확장 `ms-azuretools.vscode-azure-mcp-server`(`.vscode/extensions.json` 추천)로 대체합니다.<br>• **스킬**: `skills.sh` 없이도 저장소에 포함된 `.github/skills/`(3종)와 `.github/agents/`(3종)만으로 전체 시나리오를 진행할 수 있습니다. |
+| **`npx` (Node.js) 없음** | `.vscode/mcp.json` + `npx skills add ...` | • **Azure MCP**: VS Code 공식 확장 `ms-azuretools.vscode-azure-mcp-server`(`.vscode/extensions.json` 추천)로 대체합니다.<br>• **스킬**: `skills.sh` 없이도 저장소에 포함된 `.github/skills/`(3종)와 단일 코치 에이전트(`sre-hands-on-coach`)만으로 전체 시나리오를 진행할 수 있습니다. |
 | **`az` CLI 없음** | 로컬 터미널 `az login` · `az bicep build` · `apply_sre_agent.py` | • **CLI 실행이 필요할 때**: **Azure Portal Cloud Shell**(브라우저 기반 Bash/PowerShell, `az`와 `python3` 기본 내장)에서 저장소를 클론해 스크립트와 `az bicep build`를 실행합니다.<br>• **로컬 VS Code만으로 진행할 때**: Azure MCP 확장으로 구독·Log Analytics를 조회하고, SRE Agent 구성 반영은 **SRE Agent 포털 UI(`https://sre.azure.com`)**에서 직접 적용합니다. |
 | **`python3` 명령 미인식 (Windows)** | `python3 sre-agent/scripts/...` | Windows PowerShell에서는 `python` 또는 `py` 명령을 사용합니다(예: `python sre-agent/scripts/apply_sre_agent.py --dry-run`). |
 
