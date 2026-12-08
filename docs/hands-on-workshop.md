@@ -141,6 +141,15 @@ Native Incident Platform과 Logic Apps 브릿지 중 운영 환경에 맞는 연
      1. Azure Monitor를 처음 연결할 때 자동 생성되는 기본 **`quickstart_handler`**가 켜져 있으면 새로 만든 커스텀 응답 계획과 함께 이중 실행되므로, 커스텀 응답 계획 생성 후 `quickstart_handler`를 비활성화하거나 삭제합니다.
      2. **Native Azure Monitor Incident Platform**을 사용하는 경우 Action Group의 **HTTP Trigger Webhook**을 동시에 활성화해 두면 같은 경보가 두 번 조사되므로, 두 연동 방식 중 하나만 선택해 사용합니다.
 
+5. **경보 발화 및 SRE Agent 원인 분석(RCA)·조치 권고 결과 확인 (Step 1-4)**:
+   응답 계획 생성에서 끝내지 않고, 실제 경보 발화부터 SRE Agent 보고서 생성까지 한 세트로 검증합니다.
+   - 부하 생성(`demo-lab/scripts/load_generator.py`), 경보 임계치 임시 하향, 또는 테스트 호출로 경보를 발화시킵니다.
+   - `https://sre.azure.com` → **`인시던트(Incidents)`** 또는 자동 생성된 **채팅 스레드**에서 `alert_rca_responder`가 작성한 보고서에 아래 4가지가 모두 포함되었는지 확인합니다.
+     - **실측 근거 수치**: VM CPU P95, MySQL CPU, Slow Query 지연(초)·스캔 행 수 등 Log Analytics 조회 수치
+     - **확정 / 추정 원인 구분**: 실측 사실과 추정치·미조회 항목(`G-06`)이 분리되어 표기되었는지 여부
+     - **즉시 실행 가능한 조치 권고**: 복사해 바로 검토할 수 있는 `az` CLI 또는 `CREATE INDEX` SQL 명령
+     - **`Review` 모드 안전성**: 에이전트가 리소스를 직접 변경하지 않고 운영자 승인용 권고로만 제시하는지 여부
+
 ---
 
 ## Step 2. Azure MCP 기반 KQL 튜닝 (20분)

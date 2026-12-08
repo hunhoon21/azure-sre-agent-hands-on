@@ -50,5 +50,6 @@ description: 기존 Slack/Grafana/Prometheus 알람 규칙을 AMBA(Azure Monitor
      - 담당 Subagent: `alert_rca_responder`
      - 자율성 모드: `Review`
   3. **중복 조사 방지**: 최초 연결 시 자동 생성되는 기본 `quickstart_handler`는 비활성화·삭제하고, Native Incident Platform 사용 시 Action Group의 HTTP Trigger Webhook을 동시에 켜지 않도록 안내한다.
+  4. **발화 및 RCA 결과 검증 (Step 1-4)**: 실제 경보 발화(또는 임시 임계치 하향/테스트 호출) 후 `https://sre.azure.com` 스레드에서 `alert_rca_responder`의 응답에 **실측 근거 수치, 확정/추정 원인 구분, 즉시 실행 가능한 `az` CLI / `CREATE INDEX` SQL 권고, `Review` 모드 직접 변경 미실행**이 모두 충족되는지 확인한다.
 - **Action Group Webhook + Logic Apps / Functions 브릿지**: 커스텀 페이로드 가공이나 멀티 채널(Slack + SRE Agent) 팬아웃이 필요할 때 사용하며, 브릿지의 Managed Identity가 `https://azuresre.dev` 대상 ARM Bearer 토큰을 발급해 HTTP Trigger를 호출한다.
 - 경보 생성/수정 시 `403` 오류가 발생하면 `Monitoring Contributor` 역할 부여 명령을 즉시 안내한다.
