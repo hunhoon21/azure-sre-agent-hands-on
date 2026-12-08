@@ -7,10 +7,11 @@ description: 기존 Slack/Grafana/Prometheus 알람 규칙을 AMBA(Azure Monitor
 
 기존 외부 모니터링(Grafana, Prometheus, Slack Webhook) 알람 규칙을 Azure Monitor Alert와 Azure SRE Agent 연동 구조로 변환할 때 사용한다.
 
-## 1. 입력 규칙 수집
+## 1. 입력 규칙 수집 및 실제 메트릭 검증
 
-- 기존 알람 정의 파일(YAML/JSON)을 입력받거나, 샘플이 필요하면 `sre-agent/examples/legacy-alerts.yaml`을 사용한다.
+- 실제 운영 환경의 **Grafana `Export rules`(YAML/JSON), Prometheus/`vmalert` YAML, 또는 Slack 알람 텍스트**를 그대로 입력받거나, 샘플이 필요하면 `sre-agent/examples/legacy-alerts.yaml`을 사용한다.
 - 각 규칙에서 대상 리소스 유형, 메트릭/쿼리, 임계치, 집계 방식, 평가 주기, 심각도, 런북 힌트를 추출한다.
+- Azure MCP(`azure/*`)가 연결되어 있다면 Bicep 변환 전 대상 리소스의 실제 메트릭/로그 테이블 존재 여부와 최근 수치를 먼저 확인해 과민하거나 존재하지 않는 메트릭으로 경보를 만들지 않도록 검증한다.
 
 ## 2. AMBA(Azure Monitor Baseline Alerts) 기준 대조
 

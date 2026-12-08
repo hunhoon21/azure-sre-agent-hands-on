@@ -47,13 +47,21 @@ Azure Portal에서 대상 리소스 그룹, Log Analytics Workspace, SRE Agent �
 
 ### [방법 A: VS Code Copilot / CLI]
 
-Copilot Chat의 `sre-hands-on-coach` 세션에서 그대로 이어 진행합니다(`azure-monitor-migration` 스킬 활용). 기존 YAML/JSON 알람 규칙을 입력하거나, 기본 샘플(`sre-agent/examples/legacy-alerts.yaml`)로 진행합니다.
+Copilot Chat의 `sre-hands-on-coach` 세션에서 그대로 이어 진행합니다(`azure-monitor-migration` 스킬 활용). 기본 샘플(`sre-agent/examples/legacy-alerts.yaml`)뿐 아니라 **실제 운영 환경의 Grafana `Export rules`(YAML/JSON), Prometheus/`vmalert` YAML, 또는 Slack 알람 메시지 원문**을 그대로 붙여넣어 변환할 수 있습니다.
 
-```text
-sre-agent/examples/legacy-alerts.yaml 규칙을 AMBA(Azure Monitor Baseline Alerts) 기준으로 대조하고,
-Azure Monitor Alert Bicep과 SRE Agent HTTP Trigger 초안을 생성한 뒤 az bicep build로 문법까지 검증해줘.
-Native Incident Platform과 Logic Apps 브릿지 중 운영 환경에 맞는 연동 방식도 비교해줘.
-```
+- **기본 샘플로 연습할 때**:
+  ```text
+  sre-agent/examples/legacy-alerts.yaml 규칙을 AMBA(Azure Monitor Baseline Alerts) 기준으로 대조하고,
+  Azure Monitor Alert Bicep과 SRE Agent HTTP Trigger 초안을 생성한 뒤 az bicep build로 문법까지 검증해줘.
+  Native Incident Platform과 Logic Apps 브릿지 중 운영 환경에 맞는 연동 방식도 비교해줘.
+  ```
+- **실제 운영 알람(Grafana / Prometheus / Slack)으로 바로 변환할 때**:
+  ```text
+  아래는 실제 사용 중인 Grafana(또는 Prometheus/Slack) 알람 규칙이야.
+  먼저 Azure MCP로 내 구독의 대상 리소스에서 해당 메트릭/로그 테이블이 실제로 존재하는지와 최근 수치를 확인하고,
+  AMBA 기준에 맞춰 Azure Monitor Metric/Log/Prometheus Rule Group Bicep으로 변환한 뒤 az bicep build로 검증해줘.
+  <여기에 Grafana Export rules YAML/JSON, vmalert YAML, 또는 Slack 알람 텍스트 붙여넣기>
+  ```
 
 직접 CLI로 일괄 변환, 문법 검증, 실제 Azure Monitor 배포(`ag-sre-ops` + 경보 4종)까지 실행할 수도 있습니다. *(샘플 데모 랩의 초기 `deploy.sh`/`deploy.ps1`는 경보 0개 상태로 배포되므로 이 단계에서 경보를 등록합니다.)*
 
@@ -197,19 +205,24 @@ az monitor diagnostic-settings list --resource "<RESOURCE_ID>" \
 
 ### [방법 A: VS Code Copilot / CLI]
 
-VS Code Copilot Chat의 `sre-hands-on-coach` 세션에서 아래 프롬프트로 `sre-agent-config-updater` 스킬을 실행하면 파라미터 수집부터 `--dry-run` 검증, 실반영까지 대화형으로 진행할 수 있습니다.
+기존 운영 중인 Azure SRE Agent에 연결할 때는 **비파괴 보호 옵션**(`--instructions-mode preserve --name-prefix handson-`)을 사용해 기존 지침과 운영 구성을 덮어쓰지 않고 안전하게 격리 반영합니다. `apply_sre_agent.py`는 실반영 직전 기존 구성을 `.sre-state/backup-<YYYYMMDD-HHMMSS>.json`에 자동 백업하고, 치환 완료된 인벤토리를 `.sre-state/infra-inventory.rendered.md`로 저장합니다.
+
+VS Code Copilot Chat의 `sre-hands-on-coach` 세션에서 아래 프롬프트로 `sre-agent-config-updater` 스킬을 실행하면 파라미터 수집부터 `--dry-run` 검증, 비파괴 실반영까지 대화형으로 진행할 수 있습니다.
 
 ```text
 sre-agent-config-updater 스킬에 따라 내 구독의 기존 Azure SRE Agent와 Log Analytics 정보를 채워
-apply_sre_agent.py --dry-run으로 먼저 검증하고, 문제없으면 SRE Agent 구성을 반영해줘.
+apply_sre_agent.py --dry-run --instructions-mode preserve --name-prefix handson- 으로 먼저 검증하고,
+기존 운영 구성을 덮어쓰지 않는 것을 확인한 뒤 반영해줘.
 ```
 
-직접 터미널에서 CLI를 실행할 때는 아래 순서로 진행합니다. *(샘플 데모 랩의 `demo-lab/outputs.json` 또는 `.env` 파일이 있으면 별도 인자 없이 `python3 sre-agent/scripts/apply_sre_agent.py` — Windows는 `python` — 만으로 바로 실행할 수 있습니다.)*
+직접 터미널에서 CLI를 실행할 때는 아래 순서로 진행합니다. *(샘플 데모 랩의 `demo-lab/outputs.json` 또는 `.env` 파일이 있으면 별도 인자 없이 `python3 sre-agent/scripts/apply_sre_agent.py --instructions-mode preserve --name-prefix handson-` — Windows는 `python` — 만으로 바로 실행할 수 있습니다.)*
 
-1. **사전 `--dry-run` 검증**
+1. **사전 `--dry-run` 검증 및 `.sre-state/infra-inventory.rendered.md` 생성**
    - **macOS / Linux (Bash)**
      ```bash
      python3 sre-agent/scripts/apply_sre_agent.py --dry-run \
+       --instructions-mode preserve \
+       --name-prefix handson- \
        --sre-endpoint "https://<your-sre-agent>.eastus2.azuresre.ai" \
        --resource-group "<RG_NAME>" \
        --location "<LOCATION>" \
@@ -222,6 +235,8 @@ apply_sre_agent.py --dry-run으로 먼저 검증하고, 문제없으면 SRE Agen
    - **Windows (PowerShell)**
      ```powershell
      python sre-agent/scripts/apply_sre_agent.py --dry-run `
+       --instructions-mode preserve `
+       --name-prefix handson- `
        --sre-endpoint "https://<your-sre-agent>.eastus2.azuresre.ai" `
        --resource-group "<RG_NAME>" `
        --location "<LOCATION>" `
@@ -231,10 +246,18 @@ apply_sre_agent.py --dry-run으로 먼저 검증하고, 문제없으면 SRE Agen
        --peak-vm "<PEAK_VM_NAME>" `
        --idle-vm "<IDLE_VM_NAME>"
      ```
-   출력에서 `"unresolvedPlaceholders": 0`과 도구·스킬·서브에이전트 개수를 확인합니다.
+   출력에서 `"unresolvedPlaceholders": 0`, `"instructionsMode": "preserve"`, `"namePrefix": "handson-"`, `"renderedKnowledgePath": ".sre-state/infra-inventory.rendered.md"`, `toolOutputBytes`의 각 값이 1,200 이하인지, 지침이 10행 이하인지 확인합니다. Stop Hook은 전문 Subagent 3종에 연결됩니다.
+
+   Native Azure Monitor Incident Platform을 사용하는 경우 위 명령에 `--no-action-group`을 추가합니다. `.env`나 기존 배포 출력에 Action Group이 지정되어 있어도 Webhook을 연결하지 않으며, dry-run 출력의 `actionGroup`이 `null`인지 확인합니다.
+
+   *(동일 이름 충돌 시 기본값은 `SKIP`이며 `--overwrite-existing`을 명시할 때만 갱신합니다. 기존 지침 하단에 핸즈온 지침만 덧붙이려면 `--instructions-mode append`를 사용하고, 생성된 `.sre-state/infra-inventory.rendered.md`는 API로 자동 업로드되며 포털의 `Build + configure → 컨텍스트 → 지식 원본`에서도 직접 업로드할 수 있습니다.)*
 
 2. **기존 SRE Agent 반영**
-   - `--dry-run`을 제거하고 실행해 기존 SRE Agent에 Custom Tools 3종, Skills 4종, Subagents 3종, Automations 3종, Custom Instructions를 반영합니다. (`az`가 없는 로컬 환경에서는 Azure Portal Cloud Shell에서 실행하거나 아래 `[방법 B]`의 포털 UI에서 직접 반영합니다.)
+   - dry-run 결과를 확인하고 승인한 뒤 같은 인자에서 `--dry-run`만 제거해 실행합니다. 네이티브 연동에서는 `--no-action-group`을 유지합니다.
+   - Knowledge 업로드, 전역 도구 접근 정책, Custom Tools 3종, Skills 4종, Stop Hook이 포함된 Subagents 3종, Custom Instructions를 반영합니다. 기존 전역 정책의 규칙은 보존하면서 템플릿 규칙을 추가합니다.
+   - HTTP Trigger 1개와 Scheduled Task 2개는 같은 이름이 있으면 재사용하고, 없으면 생성합니다. 기존 Automation의 내용을 갱신하는 동작은 아닙니다.
+   - API 오류나 Python 도구 테스트 실패 시 중단합니다. Knowledge 업로드 성공과 검색 인덱싱 완료는 별개이므로 포털의 지식 원본 상태도 확인합니다.
+   - `az`가 없는 로컬 환경에서는 Azure Portal Cloud Shell 또는 아래 `[방법 B]`의 포털 UI를 사용합니다.
 
 ### [방법 B: Portal UI 직접 구성 (`https://sre.azure.com`)]
 
