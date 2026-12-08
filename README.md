@@ -8,7 +8,7 @@ VS Code GitHub Copilot Agent, 공식 Azure MCP Server, Microsoft 공식 Azure �
 
 | 영역 | 경로 | 활용 대상 | 역할 |
 |---|---|---|---|
-| **영역 1. 대화형 핸즈온** | `.vscode/mcp.json`, `.github/` | 운영팀 · 실습 참여자 | VS Code Copilot Agent + Azure MCP + 대화형 스킬 3종 + 커스텀 에이전트 3종으로 사전 점검, 환경 탐색, 알람 변환, SRE Agent 구성 업데이트를 진행합니다 |
+| **영역 1. 대화형 핸즈온** | `.vscode/`, `.github/` | 운영팀 · 실습 참여자 | VS Code Copilot Agent + Azure MCP(`.vscode/mcp.json` 또는 공식 추천 확장 `.vscode/extensions.json`) + 대화형 스킬 3종 + 커스텀 에이전트 3종으로 사전 점검, 환경 탐색, 알람 변환, SRE Agent 구성 업데이트를 진행합니다 |
 | **영역 2. SRE Agent 운영 구성** | `sre-agent/` | Azure SRE Agent | 모범 사례가 반영된 중립 템플릿(`custom-instructions.md`, `knowledge/`, `tools/`, `skills/`, `subagents/`, `automations/`, `tool-access-policy.json`, `hooks/`) 및 기존 SRE Agent 반영 스크립트(`apply_sre_agent.py`)입니다 |
 | **영역 3. 샘플 데모 랩 (선택)** | `demo-lab/` | 데모 · 사전 검증 | 테스트할 기존 환경이 없을 때만 바닥부터 VM·MySQL·Log Analytics·SRE Agent를 배포하고 부하 생성·E2E 검증을 수행하는 선택 영역입니다 |
 
@@ -16,28 +16,43 @@ VS Code GitHub Copilot Agent, 공식 Azure MCP Server, Microsoft 공식 Azure �
 
 ## 2. 5분 시작 흐름 (기존 Azure 환경 기준)
 
+Windows(PowerShell)와 macOS/Linux(Bash) 모두에서 동일하게 진행할 수 있습니다. `az` CLI나 `npx`(Node.js)가 설치되어 있지 않아도 VS Code 공식 **Azure MCP Server 확장**(`.vscode/extensions.json` 추천)과 저장소 내장 `.github/skills/` · `.github/agents/`만으로 전체 핸즈온을 진행할 수 있습니다.
+
 1. **저장소 Fork 및 클론**
    ```bash
    git clone <YOUR_FORK_URL>
    cd azure-sre-agent-hands-on
    ```
 2. **Azure 로그인 및 공식 Azure 관측성 스킬(`skills.sh`) 설치**
-   ```bash
-   az login
-   az account set --subscription "<SUBSCRIPTION_ID>"
+   - **macOS / Linux (Bash)**
+     ```bash
+     az login
+     az account set --subscription "<SUBSCRIPTION_ID>"
 
-   npx skills add microsoft/azure-skills \
-     --skill azure-observability \
-     --skill azure-kusto \
-     --skill azure-diagnostics
-   ```
+     npx skills add microsoft/azure-skills \
+       --skill azure-observability \
+       --skill azure-kusto \
+       --skill azure-diagnostics
+     ```
+   - **Windows (PowerShell)**
+     ```powershell
+     az login
+     az account set --subscription "<SUBSCRIPTION_ID>"
+
+     npx skills add microsoft/azure-skills `
+       --skill azure-observability `
+       --skill azure-kusto `
+       --skill azure-diagnostics
+     ```
+   - `npx`가 없는 환경에서는 `skills.sh` 설치를 건너뛰고 저장소에 포함된 `.github/skills/`와 `.github/agents/`로 바로 진행하시면 됩니다.
 3. **VS Code에서 폴더 열기 및 Azure MCP 활성화**
-   - `.vscode/mcp.json`에 공식 `@azure/mcp@latest` 서버가 사전 구성되어 있습니다. VS Code에서 MCP 서버 시작을 허용합니다.
+   - `npx`가 설치된 환경은 `.vscode/mcp.json`의 `@azure/mcp@latest` 서버 시작을 허용합니다.
+   - `npx`가 없는 환경은 `.vscode/extensions.json`의 추천 확장인 **Azure MCP Server**(`ms-azuretools.vscode-azure-mcp-server`)를 설치해 바로 연결합니다.
 4. **Copilot Chat에서 대화형 핸즈온 시작**
    - 에이전트 선택창에서 `sre-hands-on-coach`(전체 진행), `monitor-migrator`(알람 변환), `kql-tuning-partner`(KQL 최적화) 중 하나를 선택합니다.
    - 첫 프롬프트 예시: `"sre-hands-on-guide 스킬에 따라 내 구독의 Log Analytics와 기존 SRE Agent를 점검하고 핸즈온을 시작해줘."`
 
-상세 설정은 [공식 스킬 및 Azure MCP 설정 가이드](docs/skills-and-mcp-setup.md), 시나리오별 진행 절차는 [대화형 핸즈온 워크숍 가이드](docs/hands-on-workshop.md)를 참고하시기 바랍니다.
+상세 설정 및 도구 미설치 환경 대체 경로는 [공식 스킬 및 Azure MCP 설정 가이드](docs/skills-and-mcp-setup.md), 시나리오별 진행 절차는 [대화형 핸즈온 워크숍 가이드](docs/hands-on-workshop.md)를 참고하시기 바랍니다.
 
 ## 3. 적용된 Azure SRE Agent 모범 사례 (Best Practices)
 

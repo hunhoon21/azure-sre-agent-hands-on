@@ -7,18 +7,29 @@ description: 대화형으로 Azure SRE Agent 핸즈온을 단계별 진행합니
 
 이 스킬은 구성되어 있는 Azure 환경과 SRE Agent에 VS Code GitHub Copilot Agent를 연결해 대화형으로 핸즈온을 진행할 때 사용한다.
 
-## Step 0: 사전 점검 (로그인 · Azure MCP · 공식 스킬 · 권한)
+## Step 0: 사전 점검 (OS · 도구 유무 · 로그인 · Azure MCP · 권한)
 
-1. `az account show --query "{subscription:name, id:id, user:user.name}" -o table`로 로그인 상태와 대상 구독을 확인한다.
-2. `.vscode/mcp.json`의 `azure` MCP Server가 활성화돼 있는지 확인하고, Azure MCP 도구로 구독/리소스 그룹 목록 조회가 되는지 테스트한다.
-3. Microsoft 공식 Azure 관측성 스킬 설치 여부를 확인하고, 미설치 시 아래 명령을 안내한다.
-   ```bash
-   npx skills add microsoft/azure-skills \
-     --skill azure-observability \
-     --skill azure-kusto \
-     --skill azure-diagnostics
-   ```
-4. 권한 점검 중 `403`/`AuthorizationFailed`가 발생하면 필요한 최소 역할(`Reader`, `Log Analytics Reader`, `Monitoring Reader`, `Monitoring Contributor`, `SRE Agent Administrator`)과 `az role assignment create` 명령을 즉시 제시한다.
+1. **OS 및 필수 도구 자동 점검**
+   - 현재 셸이 Windows PowerShell인지 macOS/Linux Bash인지 확인하고 `az`, `node`/`npx`, `python`/`py`(`python3`) 설치 여부를 점검한다.
+   - Windows 환경에서는 `python3` 대신 `python` 또는 `py` 명령을 안내하고, 임시 경로는 `$env:TEMP\...`를 사용한다.
+   - 도구가 누락된 경우 OS별 설치 명령을 안내한다.
+     - **Windows (PowerShell)**: `winget install -e --id Microsoft.AzureCLI`, `winget install -e --id OpenJS.NodeJS.LTS`, `winget install -e --id Python.Python.3.12`
+     - **macOS (Homebrew)**: `brew install azure-cli`, `brew install node`, `brew install python`
+2. **도구 설치가 불가능한 환경의 대체 경로 (Fallback)**
+   - **`npx`(Node.js) 없음**: `.vscode/mcp.json` 대신 VS Code 공식 **Azure MCP Server 확장**(`ms-azuretools.vscode-azure-mcp-server`, `.vscode/extensions.json` 추천 포함)을 사용한다. `skills.sh` 추가 설치 없이도 **저장소에 포함된 `.github/skills/`와 `.github/agents/`만으로 전체 핸즈온을 진행**할 수 있다.
+   - **`az` CLI 없음**: 설치가 불가능하면 **Azure Portal Cloud Shell**(Bash/PowerShell, `az` 및 `python3` 기본 내장)에서 CLI 단계를 실행하거나, **VS Code Azure MCP 조회 + SRE Agent 포털 UI(`https://sre.azure.com`)** 경로로 진행한다.
+3. **Azure 로그인 및 MCP/스킬 확인**
+   - `az`가 설치된 경우 `az account show --query "{subscription:name, id:id, user:user.name}" -o table`로 로그인 상태와 대상 구독을 확인한다.
+   - Azure MCP 도구로 구독/리소스 그룹 목록 조회가 동작하는지 테스트한다.
+   - `npx`가 있는 경우 Microsoft 공식 Azure 관측성 스킬 설치 여부를 확인하고, 미설치 시 아래 명령을 안내한다.
+     ```bash
+     npx skills add microsoft/azure-skills \
+       --skill azure-observability \
+       --skill azure-kusto \
+       --skill azure-diagnostics
+     ```
+4. **권한 점검**
+   - 권한 점검 중 `403`/`AuthorizationFailed`가 발생하면 필요한 최소 역할(`Reader`, `Log Analytics Reader`, `Monitoring Reader`, `Monitoring Contributor`, `SRE Agent Administrator`)과 `az role assignment create` 명령을 즉시 제시한다.
 
 ## Step 1: 구독 내 기존 환경 탐색 (Azure MCP 우선)
 

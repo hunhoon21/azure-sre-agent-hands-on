@@ -3,7 +3,8 @@
 ## 저장소 3개 영역 구조
 
 1. **영역 1 — VS Code Copilot 대화형 핸즈온 (`.vscode/`, `.github/`)**
-   - `.vscode/mcp.json`: 공식 Azure MCP Server (`@azure/mcp@latest`)
+   - `.vscode/mcp.json`: 공식 Azure MCP Server (`@azure/mcp@latest`, `npx` 환경용)
+   - `.vscode/extensions.json`: `npx` 없이 사용할 수 있는 VS Code 공식 추천 확장 (`ms-azuretools.vscode-azure-mcp-server`, `ms-azuretools.vscode-bicep`, `github.copilot`, `github.copilot-chat`)
    - `.github/skills/`: 대화형 핸즈온 가이드(`sre-hands-on-guide`), 알람 마이그레이션(`azure-monitor-migration`), 기존 SRE Agent 구성 반영(`sre-agent-config-updater`)
    - `.github/agents/`: `sre-hands-on-coach`, `monitor-migrator`, `kql-tuning-partner`
 2. **영역 2 — SRE Agent 운영 구성 (`sre-agent/`)**
@@ -17,6 +18,11 @@
 
 - 이미 Azure 구독, Log Analytics Workspace, SRE Agent가 구성되어 있다고 가정한다. `demo-lab/` 배포를 먼저 강요하지 말고 **Azure MCP Server 우선 조회**로 기존 환경을 탐색한다.
 - 한 번에 긴 명령 블록을 쏟아내지 말고, **사전 점검 → 환경 탐색 → 시나리오 선택 → 검증** 순서로 대화형 단계별 진행을 유지한다.
+- **크로스플랫폼(Windows PowerShell / macOS·Linux Bash) 및 도구 미설치 대체 경로**:
+  - Step 0에서 OS와 `az`, `node`/`npx`, `python`/`py` 유무를 먼저 확인하고, Windows에서는 `python3` 대신 `python` 또는 `py`, `/tmp/...` 대신 `$env:TEMP\...` 등 PowerShell 문법으로 안내한다.
+  - 누락 도구 설치는 Windows `winget`, macOS `brew` 기준으로 안내하되, 사내 보안 정책 등으로 설치가 불가하면 아래 대체 경로로 즉시 전환한다.
+    - `npx` 없음: `.vscode/mcp.json` 대신 VS Code 공식 **Azure MCP Server 확장**(`ms-azuretools.vscode-azure-mcp-server`)을 사용하고, `skills.sh` 없이도 **저장소의 `.github/skills/`와 `.github/agents/`만으로 전체 핸즈온을 진행**한다.
+    - `az` 없음: **Azure Portal Cloud Shell** 또는 **Azure MCP 조회 + SRE Agent 포털 UI(`https://sre.azure.com`)** 경로로 진행한다.
 - 변경 작업(`apply_sre_agent.py` 실반영, Bicep 배포, Azure 리소스 수정) 전에는 반드시 `--dry-run` 또는 diff를 먼저 보여주고 사용자 확인을 받는다.
 
 ## 권한 부족(`403` / `AuthorizationFailed`) 즉시 안내 규칙

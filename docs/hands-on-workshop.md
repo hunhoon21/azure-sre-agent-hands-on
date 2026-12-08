@@ -40,14 +40,25 @@ Native Incident Platform과 Logic Apps 브릿지 중 운영 환경에 맞는 연
 
 직접 CLI로 일괄 변환 및 문법 검증을 실행할 수도 있습니다.
 
-```bash
-python3 sre-agent/scripts/migrate_alerts.py \
-  --input sre-agent/examples/legacy-alerts.yaml \
-  --output-bicep /tmp/migrated-alerts.bicep \
-  --output-trigger /tmp/migrated-http-trigger.json
+- **macOS / Linux (Bash)**
+  ```bash
+  python3 sre-agent/scripts/migrate_alerts.py \
+    --input sre-agent/examples/legacy-alerts.yaml \
+    --output-bicep /tmp/migrated-alerts.bicep \
+    --output-trigger /tmp/migrated-http-trigger.json
 
-az bicep build --file /tmp/migrated-alerts.bicep --outfile /tmp/migrated-alerts.json
-```
+  az bicep build --file /tmp/migrated-alerts.bicep --outfile /tmp/migrated-alerts.json
+  ```
+- **Windows (PowerShell)**
+  ```powershell
+  python sre-agent/scripts/migrate_alerts.py `
+    --input sre-agent/examples/legacy-alerts.yaml `
+    --output-bicep "$env:TEMP\migrated-alerts.bicep" `
+    --output-trigger "$env:TEMP\migrated-http-trigger.json"
+
+  az bicep build --file "$env:TEMP\migrated-alerts.bicep" --outfile "$env:TEMP\migrated-alerts.json"
+  ```
+  *(로컬에 `az`가 없다면 Azure Portal Cloud Shell에서 동일하게 실행할 수 있습니다.)*
 
 ---
 
@@ -69,21 +80,34 @@ sre-agent/tools/query-log-analytics.py 출력이 1,200 bytes 이하를 유지하
 ## Step 3. 기존 SRE Agent 구성 반영 및 Instruction 튜닝 (25분)
 
 1. **사전 `--dry-run` 검증**
-   ```bash
-   python3 sre-agent/scripts/apply_sre_agent.py --dry-run \
-     --sre-endpoint "https://<your-sre-agent>.eastus2.azuresre.ai" \
-     --resource-group "<RG_NAME>" \
-     --location "<LOCATION>" \
-     --workspace-name "<LAW_NAME>" \
-     --workspace-id "<LAW_CUSTOMER_ID>" \
-     --mysql-server "<MYSQL_NAME>" \
-     --peak-vm "<PEAK_VM_NAME>" \
-     --idle-vm "<IDLE_VM_NAME>"
-   ```
+   - **macOS / Linux (Bash)**
+     ```bash
+     python3 sre-agent/scripts/apply_sre_agent.py --dry-run \
+       --sre-endpoint "https://<your-sre-agent>.eastus2.azuresre.ai" \
+       --resource-group "<RG_NAME>" \
+       --location "<LOCATION>" \
+       --workspace-name "<LAW_NAME>" \
+       --workspace-id "<LAW_CUSTOMER_ID>" \
+       --mysql-server "<MYSQL_NAME>" \
+       --peak-vm "<PEAK_VM_NAME>" \
+       --idle-vm "<IDLE_VM_NAME>"
+     ```
+   - **Windows (PowerShell)**
+     ```powershell
+     python sre-agent/scripts/apply_sre_agent.py --dry-run `
+       --sre-endpoint "https://<your-sre-agent>.eastus2.azuresre.ai" `
+       --resource-group "<RG_NAME>" `
+       --location "<LOCATION>" `
+       --workspace-name "<LAW_NAME>" `
+       --workspace-id "<LAW_CUSTOMER_ID>" `
+       --mysql-server "<MYSQL_NAME>" `
+       --peak-vm "<PEAK_VM_NAME>" `
+       --idle-vm "<IDLE_VM_NAME>"
+     ```
    출력에서 `"unresolvedPlaceholders": 0`과 도구·스킬·서브에이전트 개수를 확인합니다.
 
 2. **기존 SRE Agent 반영**
-   - `--dry-run`을 제거하고 실행해 기존 SRE Agent에 Custom Tools 3종, Skills 4종, Subagents 3종, Automations 3종, Custom Instructions를 반영합니다.
+   - `--dry-run`을 제거하고 실행해 기존 SRE Agent에 Custom Tools 3종, Skills 4종, Subagents 3종, Automations 3종, Custom Instructions를 반영합니다. (`az`가 없는 로컬 환경에서는 Azure Portal Cloud Shell에서 실행하거나 SRE Agent 포털 UI에서 직접 반영합니다.)
 
 3. **Instruction 수정 및 Before / After 비교**
    - `sre-hands-on-coach`에게 `sre-agent/custom-instructions.md` 또는 `sre-agent/skills/alert-rca.md`의 개선 항목 1~2건(예: 사내 티켓 양식, 특정 SKU 후보군 추가)을 요청합니다.
@@ -99,12 +123,23 @@ sre-agent/tools/query-log-analytics.py 출력이 1,200 bytes 이하를 유지하
 1. **`sre-agent/tool-access-policy.json` 확인**
    - 읽기 전용 도구만 `allow`에 등록되어 있고, `RunAzCliWriteCommands`, `RunKubectlWriteCommand`, `bash(az * delete *)`, `bash(az * remove *)`, `bash(az keyvault *)`가 `deny`에 명시되어 있는지 확인합니다.
 2. **`sre-agent/hooks/stop-validation-hook.py` 단위 검증**
-   ```bash
-   # 정상 보고서 -> {"ok": true}
-   echo '실측 CPU P95 92.1% 확인. 권고: az vm resize -g rg-ops -n vm-app-peak-01 --size Standard_D4ds_v7' \
-     | python3 sre-agent/hooks/stop-validation-hook.py
+   - **macOS / Linux (Bash)**
+     ```bash
+     # 정상 보고서 -> {"ok": true}
+     echo '실측 CPU P95 92.1% 확인. 권고: az vm resize -g rg-ops -n vm-app-peak-01 --size Standard_D4ds_v7' \
+       | python3 sre-agent/hooks/stop-validation-hook.py
 
-   # 근거·명령 누락 보고서 -> {"ok": false, "reason": "..."}
-   echo '서버가 느린 것 같습니다. 확인해 주세요.' \
-     | python3 sre-agent/hooks/stop-validation-hook.py
-   ```
+     # 근거·명령 누락 보고서 -> {"ok": false, "reason": "..."}
+     echo '서버가 느린 것 같습니다. 확인해 주세요.' \
+       | python3 sre-agent/hooks/stop-validation-hook.py
+     ```
+   - **Windows (PowerShell)**
+     ```powershell
+     # 정상 보고서 -> {"ok": true}
+     Write-Output '실측 CPU P95 92.1% 확인. 권고: az vm resize -g rg-ops -n vm-app-peak-01 --size Standard_D4ds_v7' `
+       | python sre-agent/hooks/stop-validation-hook.py
+
+     # 근거·명령 누락 보고서 -> {"ok": false, "reason": "..."}
+     Write-Output '서버가 느린 것 같습니다. 확인해 주세요.' `
+       | python sre-agent/hooks/stop-validation-hook.py
+     ```
