@@ -15,6 +15,8 @@
 
 ## 실행 순서 (사전 검증용)
 
+### macOS / Linux (Bash)
+
 ```bash
 # 1. 샘플 인프라 배포 (결과는 demo-lab/outputs.json에 저장)
 ./demo-lab/scripts/deploy.sh
@@ -23,7 +25,8 @@
 python3 sre-agent/scripts/apply_sre_agent.py --dry-run
 python3 sre-agent/scripts/apply_sre_agent.py
 
-# 3. MySQL 샘플 데이터 시딩 및 부하 생성 (PyMySQL 필요: pip install pymysql)
+# 3. MySQL 샘플 데이터 시딩 및 부하 생성
+pip install -r demo-lab/requirements.txt
 python3 demo-lab/scripts/seed_sample_db.py
 python3 demo-lab/scripts/load_generator.py --duration 360 --workers 6
 
@@ -32,4 +35,26 @@ python3 demo-lab/scripts/verify_e2e.py
 
 # 5. 검증 종료 후 리소스 정리
 ./demo-lab/scripts/cleanup.sh
+```
+
+### Windows (PowerShell)
+
+```powershell
+# 1. 샘플 인프라 배포 (결과는 demo-lab/outputs.json에 저장)
+.\demo-lab\scripts\deploy.ps1
+
+# 2. SRE Agent 운영 구성 반영
+python sre-agent/scripts/apply_sre_agent.py --dry-run
+python sre-agent/scripts/apply_sre_agent.py
+
+# 3. MySQL 샘플 데이터 시딩 및 부하 생성
+pip install -r demo-lab/requirements.txt
+python demo-lab/scripts/seed_sample_db.py
+python demo-lab/scripts/load_generator.py --duration 360 --workers 6
+
+# 4. E2E 검증 (Log Analytics 수집, Fired Alert, HTTP Trigger 및 Scheduled Task 실행)
+python demo-lab/scripts/verify_e2e.py
+
+# 5. 검증 종료 후 리소스 정리
+.\demo-lab\scripts\cleanup.ps1
 ```

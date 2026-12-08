@@ -17,10 +17,22 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
-import yaml
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+try:
+    import yaml
+except ImportError:
+    print(
+        "[migrate] PyYAML is required. Install dependencies first:\n"
+        "  pip install -r requirements.txt",
+        file=sys.stderr,
+    )
+    sys.exit(1)
 
 SEVERITY_MAP = {
     "sev0": 0,

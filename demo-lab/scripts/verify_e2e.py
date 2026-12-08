@@ -12,17 +12,24 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
 
+AZ_BIN = shutil.which("az") or "az"
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 
 def get_token(resource: str) -> str:
     return subprocess.check_output(
-        ["az", "account", "get-access-token", "--resource", resource, "--query", "accessToken", "-o", "tsv"],
+        [AZ_BIN, "account", "get-access-token", "--resource", resource, "--query", "accessToken", "-o", "tsv"],
         text=True,
     ).strip()
 
@@ -85,7 +92,7 @@ def main() -> None:
     outputs = json.loads((repo_root / "demo-lab" / "outputs.json").read_text(encoding="utf-8"))
     sre_state = json.loads((repo_root / ".sre-state" / "sre_config_state.json").read_text(encoding="utf-8"))
 
-    sub_id = subprocess.check_output(["az", "account", "show", "--query", "id", "-o", "tsv"], text=True).strip()
+    sub_id = subprocess.check_output([AZ_BIN, "account", "show", "--query", "id", "-o", "tsv"], text=True).strip()
     rg = os.environ.get("RG_NAME", "rg-sre-ops-lab")
     ws_cid = outputs["workspaceCustomerId"]["value"]
     base = outputs["sreAgentEndpoint"]["value"].rstrip("/")

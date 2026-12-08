@@ -42,6 +42,6 @@ Azure MCP 또는 `az` CLI 실행 중 `403`, `Forbidden`, `AuthorizationFailed`, 
 - `sre-agent/` 하위 템플릿에는 리소스명·구독 ID·워크스페이스 ID를 하드코딩하지 않고 `@@RESOURCE_GROUP@@`, `@@LOCATION@@`, `@@WORKSPACE_NAME@@`, `@@WORKSPACE_CUSTOMER_ID@@`, `@@MYSQL_SERVER_NAME@@`, `@@PEAK_VM_NAME@@`, `@@IDLE_VM_NAME@@` 플레이스홀더만 사용한다.
 - `sre-agent/tools/*.py`의 UTF-8 반환 출력은 **1,200 bytes 이하**를 유지한다.
 - `sre-agent/custom-instructions.md`는 10행 이내로 유지하고, 인프라 매핑은 `sre-agent/knowledge/infra-inventory.md`, 절차는 `sre-agent/skills/*.md`로 분리한다.
-- 템플릿 수정 후 반드시 `python3 sre-agent/scripts/apply_sre_agent.py --dry-run`으로 미치환 플레이스홀더 0건을 확인한다.
-- Bicep 수정 후 반드시 `az bicep build --file <file> --outfile /tmp/check.json`으로 문법을 검증한다.
+- 템플릿 수정 후 반드시 `python3 sre-agent/scripts/apply_sre_agent.py --dry-run` (Windows: `python sre-agent/scripts/apply_sre_agent.py --dry-run`)으로 미치환 플레이스홀더 0건을 확인한다.
+- Bicep 수정 후 반드시 `az bicep build --file <file> --outfile /tmp/check.json` (Windows: `--outfile "$env:TEMP\check.json"`)으로 문법을 검증한다.
 - 문서 작성 시 AI 메타 코멘트와 절 기호를 쓰지 않고 `3절`, `6장`처럼 자연스러운 한국어를 사용한다.

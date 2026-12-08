@@ -13,12 +13,15 @@ import argparse
 import concurrent.futures
 import json
 import os
+import shutil
 import ssl
 import subprocess
 import time
 from pathlib import Path
 
 import pymysql
+
+AZ_BIN = shutil.which("az") or "az"
 
 SLOW_QUERIES = [
     (
@@ -152,7 +155,7 @@ def trigger_vm_cpu_spike(rg: str, vm_name: str, duration_sec: int) -> None:
     )
     subprocess.run(
         [
-            "az", "vm", "run-command", "invoke",
+            AZ_BIN, "vm", "run-command", "invoke",
             "--resource-group", rg,
             "--name", vm_name,
             "--command-id", "RunShellScript",

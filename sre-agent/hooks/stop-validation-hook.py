@@ -20,6 +20,11 @@ import json
 import re
 import sys
 
+if hasattr(sys.stdin, "reconfigure"):
+    sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 EVIDENCE_RE = re.compile(r"\d+(?:\.\d+)?\s*(?:%|초|s|ms|건|행|vCPU|vCore|GiB|USD|\$)", re.IGNORECASE)
 DATA_SPLIT_RE = re.compile(r"(실측|추정|관측|미조회|0건|권한 없음|G[1-5])")
 ACTION_RE = re.compile(r"(az\s+(?:vm|mysql|monitor|bicep)|CREATE\s+INDEX|SHOW\s+INDEX|EXPLAIN\s+SELECT)", re.IGNORECASE)

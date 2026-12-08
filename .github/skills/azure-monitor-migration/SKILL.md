@@ -23,14 +23,23 @@ description: 기존 Slack/Grafana/Prometheus 알람 규칙을 AMBA(Azure Monitor
 - 플랫폼 메트릭: `Microsoft.Insights/metricAlerts@2018-03-01`
 - Log Analytics KQL 경보: `Microsoft.Insights/scheduledQueryRules@2023-12-01`
 - Managed Prometheus 경보: `Microsoft.AlertsManagement/prometheusRuleGroups@2023-03-01`
-- YAML 기반 일괄 변환 시 아래 명령을 실행하고 결과를 `az bicep build`로 검증한다.
-  ```bash
-  python3 sre-agent/scripts/migrate_alerts.py \
-    --input sre-agent/examples/legacy-alerts.yaml \
-    --output-bicep /tmp/migrated-alerts.bicep \
-    --output-trigger /tmp/migrated-http-trigger.json
-  az bicep build --file /tmp/migrated-alerts.bicep --outfile /tmp/migrated-alerts.json
-  ```
+- YAML 기반 일괄 변환 시 아래 명령을 실행하고 결과를 `az bicep build`로 검증한다 (`PyYAML` 미설치 시 `pip install -r requirements.txt`).
+  - **macOS / Linux (Bash)**
+    ```bash
+    python3 sre-agent/scripts/migrate_alerts.py \
+      --input sre-agent/examples/legacy-alerts.yaml \
+      --output-bicep /tmp/migrated-alerts.bicep \
+      --output-trigger /tmp/migrated-http-trigger.json
+    az bicep build --file /tmp/migrated-alerts.bicep --outfile /tmp/migrated-alerts.json
+    ```
+  - **Windows (PowerShell)**
+    ```powershell
+    python sre-agent/scripts/migrate_alerts.py `
+      --input sre-agent/examples/legacy-alerts.yaml `
+      --output-bicep "$env:TEMP\migrated-alerts.bicep" `
+      --output-trigger "$env:TEMP\migrated-http-trigger.json"
+    az bicep build --file "$env:TEMP\migrated-alerts.bicep" --outfile "$env:TEMP\migrated-alerts.json"
+    ```
 
 ## 4. SRE Agent 연동 방식 결정
 

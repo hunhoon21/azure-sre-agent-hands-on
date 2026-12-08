@@ -27,11 +27,18 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
+import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
+
+AZ_BIN = shutil.which("az") or "az"
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 PLACEHOLDER_PATTERN = re.compile(r"@@[A-Z0-9_]+@@")
 
@@ -195,7 +202,7 @@ def render_text(raw: str, placeholders: dict[str, str], source_label: str) -> st
 
 def get_sre_token() -> str:
     return subprocess.check_output(
-        ["az", "account", "get-access-token", "--resource", "https://azuresre.dev", "--query", "accessToken", "-o", "tsv"],
+        [AZ_BIN, "account", "get-access-token", "--resource", "https://azuresre.dev", "--query", "accessToken", "-o", "tsv"],
         text=True,
     ).strip()
 
@@ -397,7 +404,7 @@ def main() -> None:
     trigger_url = ht_item.get("triggerUrl") if isinstance(ht_item, dict) else None
     if trigger_url and ag_name:
         print(f"[sre] Wiring Action Group {ag_name} -> {trigger_url}")
-        sub_id = subprocess.check_output(["az", "account", "show", "--query", "id", "-o", "tsv"], text=True).strip()
+        sub_id = subprocess.check_output([AZ_BIN, "account", "show", "--query", "id", "-o", "tsv"], text=True).strip()
         ag_body = json.dumps({
             "location": "Global",
             "properties": {
@@ -412,7 +419,7 @@ def main() -> None:
         })
         subprocess.run(
             [
-                "az", "rest", "--method", "PUT",
+                AZ_BIN, "rest", "--method", "PUT",
                 "--uri", f"/subscriptions/{sub_id}/resourceGroups/{rg}/providers/Microsoft.Insights/actionGroups/{ag_name}?api-version=2023-01-01",
                 "--body", ag_body,
                 "--output", "none",
