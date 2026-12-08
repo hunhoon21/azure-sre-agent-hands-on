@@ -126,7 +126,20 @@ Native Incident Platform과 Logic Apps 브릿지 중 운영 환경에 맞는 연
    | **Actions** | Select action groups | `ag-sre-ops` |
    | **Details** | Severity / Alert rule name | `2 - Warning` (`Sev2`) / `migrated-legacy-slow-query-burst` |
 
-4. **SRE Agent Native Incident Platform 연결**: `https://sre.azure.com` → 대상 에이전트 → **`인시던트(Incidents) → Connect an incident platform → Azure Monitor`**를 선택해 별도 토큰 브릿지 없이 Azure Monitor 경보를 직접 연동합니다.
+4. **SRE Agent 인시던트 응답 계획(Response Plan) 생성 (Step 1-3)**:
+   경보 등록 직후 SRE Agent가 자동으로 조사에 착수하도록 인시던트 플랫폼 연결과 응답 계획을 한 세트로 구성합니다.
+   - `https://sre.azure.com` → 대상 에이전트 → 좌측 **`인시던트(Incidents)`** → **`Connect an incident platform → Azure Monitor`**로 플랫폼을 연결합니다.
+   - 같은 화면의 **`Triggers & response plans`** → **새 응답 계획 생성**에서 아래 항목을 입력합니다.
+
+   | 입력 항목 | 설정 값 예시 | 설명 |
+   |---|---|---|
+   | **매칭 조건 (Filter)** | `Severity = Sev 1, Sev 2` *(또는 제목 패턴 `[App-DB]`, `alert-app-worker`)* | 자동 조사를 시작할 경보 심각도 또는 제목 조건 |
+   | **담당 Subagent** | `alert_rca_responder` | 발화 경보 RCA 및 조치 권고를 수행할 전문 Subagent |
+   | **자율성 모드 (Autonomy)** | `Review` | 읽기 조사 후 변경 조치 전 반드시 운영자 승인을 받도록 제한 |
+
+   - **중복 조사 방지 주의사항 2가지**:
+     1. Azure Monitor를 처음 연결할 때 자동 생성되는 기본 **`quickstart_handler`**가 켜져 있으면 새로 만든 커스텀 응답 계획과 함께 이중 실행되므로, 커스텀 응답 계획 생성 후 `quickstart_handler`를 비활성화하거나 삭제합니다.
+     2. **Native Azure Monitor Incident Platform**을 사용하는 경우 Action Group의 **HTTP Trigger Webhook**을 동시에 활성화해 두면 같은 경보가 두 번 조사되므로, 두 연동 방식 중 하나만 선택해 사용합니다.
 
 ---
 
