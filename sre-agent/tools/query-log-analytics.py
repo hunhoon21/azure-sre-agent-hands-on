@@ -16,16 +16,19 @@ def main(query_category: str = "slow_query_summary", lookback_hours: str = "24")
         "slow_query_summary": (
             f"AzureDiagnostics | where TimeGenerated > ago({hours}h) "
             "| where Category == 'MySqlSlowLogs' "
+            "| where _ResourceId endswith '/flexibleServers/@@MYSQL_SERVER_NAME@@' "
             "| extend Tag = extract(@'/\\*\\s*([A-Z0-9_]+)\\s*\\*/', 1, tostring(sql_text_s)) "
             "| summarize Cnt=count(), AvgS=round(avg(query_time_d),2), P95S=round(percentile(query_time_d,95),2), "
-            "MaxS=round(max(query_time_d),2), AvgRows=round(avg(rows_examined_d),0) by Tag "
+            "MaxS=round(max(query_time_d),2), AvgRows=round(avg(rows_examined_d),0), LastSeen=max(TimeGenerated) by Tag "
             "| top 10 by P95S desc"
         ),
         "vm_perf": (
             f"Perf | where TimeGenerated > ago({hours}h) "
             "| where ObjectName == 'Processor' and CounterName == '% Processor Time' "
-            "| summarize Avg=round(avg(CounterValue),2), P95=round(percentile(CounterValue,95),2), Max=round(max(CounterValue),2) by Computer "
-            "| order by P95 desc"
+            "| where InstanceName in~ ('total','_Total') "
+            "| summarize Samples=count(), Avg=round(avg(CounterValue),2), P95=round(percentile(CounterValue,95),2), "
+            "Max=round(max(CounterValue),2), LastSeen=max(TimeGenerated) by Computer "
+            "| top 10 by P95 desc"
         ),
         "mysql_metrics": (
             f"AzureMetrics | where TimeGenerated > ago({hours}h) "

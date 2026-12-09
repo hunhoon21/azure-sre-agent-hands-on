@@ -215,9 +215,13 @@ def get_sre_token() -> str:
     ).strip()
 
 
+_LAST_RESPONSE_HEADERS: dict[str, str] = {}
+
+
 def api_req(
     base: str, method: str, path: str, token: str, body: Any = None,
     content_type: str = "application/json",
+    extra_headers: dict[str, str] | None = None,
 ) -> tuple[int, Any]:
     url = f"{base.rstrip('/')}{path}"
     data = body if isinstance(body, bytes) else (json.dumps(body).encode("utf-8") if body is not None else None)
@@ -225,8 +229,13 @@ def api_req(
     req.add_header("Authorization", f"Bearer {token}")
     if data is not None:
         req.add_header("Content-Type", content_type)
+    if extra_headers:
+        for header_name, header_val in extra_headers.items():
+            req.add_header(header_name, header_val)
     try:
         with urllib.request.urlopen(req, timeout=60) as resp:
+            _LAST_RESPONSE_HEADERS.clear()
+            _LAST_RESPONSE_HEADERS.update({k.lower(): v for k, v in resp.headers.items()})
             raw = resp.read().decode("utf-8")
             try:
                 return resp.status, json.loads(raw) if raw else {}
@@ -254,7 +263,9 @@ def upload_knowledge(base: str, token: str, document: dict[str, str]) -> int:
 
 def apply_tool_policy(base: str, token: str, policy: dict[str, Any]) -> int:
     path = "/api/v2/agent/settings/global"
+    _LAST_RESPONSE_HEADERS.clear()
     _, settings = api_req(base, "GET", path, token)
+    etag = _LAST_RESPONSE_HEADERS.get("etag")
     if not isinstance(settings, dict):
         raise ValueError("Global agent settings must be a JSON object.")
     permissions = settings.get("permissions", {})
@@ -272,7 +283,10 @@ def apply_tool_policy(base: str, token: str, policy: dict[str, Any]) -> int:
             raise ValueError(f"Global permissions.{kind} must contain only strings.")
         permissions[kind] = list(dict.fromkeys(existing + desired))
     settings["permissions"] = permissions
-    status, _ = api_req(base, "PUT", path, token, settings)
+    if etag:
+        status, _ = api_req(base, "PUT", path, token, settings, extra_headers={"If-Match": etag})
+    else:
+        status, _ = api_req(base, "PUT", path, token, settings)
     return status
 
 

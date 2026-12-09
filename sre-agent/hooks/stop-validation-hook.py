@@ -3,7 +3,7 @@
 Deterministic Stop Validation Hook for Azure SRE Agent.
 
 Reads candidate assistant response text from stdin (either raw markdown or JSON
-with {"response": "..."} / {"text": "..."}), verifies mandatory report elements:
+with {"final_output": "..."} / {"response": "..."}), verifies mandatory report elements:
   1) Quantitative evidence (numbers/units/metrics)
   2) Distinction between live observed data and estimates (실측 vs 추정)
   3) Actionable CLI or SQL command (az / CREATE INDEX / SELECT)
@@ -53,7 +53,7 @@ def extract_text(raw: str) -> str:
         try:
             obj = json.loads(stripped)
             if isinstance(obj, dict):
-                for key in ("response", "text", "output", "content"):
+                for key in ("final_output", "response", "text", "output", "content"):
                     val = obj.get(key)
                     if isinstance(val, str):
                         return val
