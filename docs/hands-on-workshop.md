@@ -298,15 +298,60 @@ SRE Agent 포털(`https://sre.azure.com`)에서 대상 에이전트를 열고 �
   - **즉시 실행 가능한 조치 권고**: 복사해 바로 검토할 수 있는 `az` CLI 또는 `CREATE INDEX` SQL 명령
   - **`Review` 모드 안전성**: 에이전트가 리소스를 직접 변경하지 않고 운영자 승인용 권고로만 제시하는지 여부
 
-### 3) 역할별 전문 Subagent 3종 호출 및 Instruction Before / After 비교 (`https://sre.azure.com`)
+### 3) 역할별 전문 Subagent 3종 호출 · 검증 프롬프트 및 Instruction Before / After 비교 (`https://sre.azure.com`)
 
-VS Code에서는 단일 코치 에이전트(`sre-hands-on-coach`)로 실습했지만, 실제 Azure SRE Agent 런타임에서는 역할별로 최소 도구와 스킬만 부여된 **전문 Subagent 3종**으로 분리되어 동작합니다. SRE Agent 포털 채팅에서 아래 3개 Subagent를 각각 호출해 허용 도구와 응답 구조가 어떻게 다른지 확인합니다.
+VS Code에서는 단일 코치 에이전트(`sre-hands-on-coach`)로 실습했지만, 실제 Azure SRE Agent 런타임에서는 역할별로 최소 도구와 스킬만 부여된 **전문 Subagent 3종**으로 분리되어 동작합니다.
 
-| 호출 명령 | 담당 역할 | 허용 도구 (`tools`) · 스킬 (`allowedSkills`) 경계 |
+> **이름 안내**: `apply_sre_agent.py` 실행 시 `--name-prefix handson-` 옵션을 사용했다면 아래 서브에이전트 이름 앞에 `handson-`을 붙여 호출합니다(예: `handson-alert_rca_responder`, `handson-kql_slowquery_analyst`, `handson-capacity_scale_advisor`). 접두사 없이 반영했다면 기본 이름(`alert_rca_responder` 등)을 그대로 사용합니다.
+
+| 호출 대상 (접두사 미사용 / `handson-` 사용) | 담당 역할 | 허용 도구 (`tools`) · 스킬 (`allowedSkills`) 경계 |
 |---|---|---|
-| `/agent alert_rca_responder` | 경보 발화 시 장애 RCA 및 알람 마이그레이션 | `query-log-analytics`, `analyze-server-scaling`, `convert-alert-to-azure-monitor`, LAW·CLI 읽기 / 스킬: `alert-rca`, `slack-to-azure-monitor-migrator` |
-| `/agent kql_slowquery_analyst` | 주간 MySQL Slow Query KQL 분석 및 인덱스 DDL | `query-log-analytics`, LAW 읽기만 허용(스케일·알람 도구 차단) / 스킬: `weekly-slow-query-report` |
-| `/agent capacity_scale_advisor` | 월간 서버 Scale-up / Scale-down 용량·비용 권고 | `query-log-analytics`, `analyze-server-scaling`, LAW·CLI 읽기 / 스킬: `monthly-scale-advisor` |
+| `alert_rca_responder` / `handson-alert_rca_responder` | 경보 발화 시 장애 RCA 및 알람 마이그레이션 | `query-log-analytics`, `analyze-server-scaling`, `convert-alert-to-azure-monitor`, LAW·CLI 읽기 / 스킬: `alert-rca`, `slack-to-azure-monitor-migrator` |
+| `kql_slowquery_analyst` / `handson-kql_slowquery_analyst` | 주간 MySQL Slow Query KQL 분석 및 인덱스 DDL | `query-log-analytics`, LAW 읽기만 허용(스케일·알람 도구 차단) / 스킬: `weekly-slow-query-report` |
+| `capacity_scale_advisor` / `handson-capacity_scale_advisor` | 월간 서버 Scale-up / Scale-down 용량·비용 권고 | `query-log-analytics`, `analyze-server-scaling`, LAW·CLI 읽기 / 스킬: `monthly-scale-advisor` |
+
+#### 채팅 스레드에서 복사·붙여넣기 할 시나리오 1·2·3 프롬프트
+
+`https://sre.azure.com` → 대상 에이전트 → **새 채팅(New chat)**에서 아래 프롬프트를 그대로 실행합니다. 일반 채팅에서는 `/agent <서브에이전트명>` 슬래시 명령과 자연어 호출 모두 해당 스킬·서브에이전트로 라우팅되지만, 오케스트레이터가 추가 교차 검증을 수행하며 응답이 길어질 수 있습니다.
+
+- **시나리오 1 — 경보 원인 분석(RCA) 및 즉시 조치 권고**
+  ```text
+  /agent handson-alert_rca_responder 최근 2시간 동안 대상 리소스 그룹의 VM Perf, MySQL AzureMetrics, MySqlSlowLogs를 조회해 알람 원인 분석(RCA)과 Review 승인용 CLI/SQL 조치 권고를 한국어 표(KST)로 작성해 주세요.
+  ```
+- **시나리오 2 — 주간 MySQL Slow Query KQL 분석 및 인덱스 권고**
+  ```text
+  /agent handson-kql_slowquery_analyst 최근 24시간 MySQL Slow Query를 단일 집계 KQL로 분석해 Top 슬로우 쿼리 지문별 실행 횟수, 평균/P95/최대 지연(초), 평균 스캔 행 수, Review 승인용 CREATE INDEX DDL을 한국어 표(KST)로 정리해 주세요.
+  ```
+- **시나리오 3 — 월간 서버 Scale-up / Scale-down 용량 및 비용 권고**
+  ```text
+  /agent handson-capacity_scale_advisor 최근 24시간 VM Perf CPU와 MySQL AzureMetrics CPU를 실측 조회해 고부하 서버 Scale-up 대상 vs 유휴 서버 Scale-down 대상 비교표, 월간 비용 영향(추정), Review 승인용 az CLI 명령을 한국어(KST)로 작성해 주세요.
+  ```
+
+#### `자동화(Automation) → Run Now`로 주간·월간 리포트 즉시 실행 (권장 검증 경로)
+
+채팅 스레드에서 오케스트레이터가 중복 검증을 돌며 시간이 길어지거나 `Stop` Hook까지 포함한 운영 경로를 바로 확인하고 싶을 때는 **`자동화(Automation)`**에서 직접 실행하는 편이 가장 안정적입니다.
+
+1. `https://sre.azure.com` → 좌측 **`자동화(Automation)`** 메뉴를 엽니다.
+2. `weekly-slow-query-report` 또는 `monthly-scale-recommendation`(`--name-prefix handson-` 사용 시 `handson-` 접두사 포함)을 선택하고 **`Run Now`**를 클릭합니다.
+3. 생성된 실행 스레드에 들어가 담당 서브에이전트가 직접 실행한 리포트와 하단의 **`Hook: Agent Command hook (Completed)`** 통과 기록을 확인합니다.
+
+#### 시나리오별 정상 동작 검증 체크리스트
+
+| 시나리오 | 호출된 서브에이전트 · 도구 | 실측 수치 확인 | 실측 / 추정 구분 | 승인용 CLI / SQL 및 `Review` 안전성 |
+|---|---|---|---|---|
+| **시나리오 1 (Alert RCA)** | `alert_rca_responder` · `query-log-analytics` · `analyze-server-scaling` | VM CPU P95, MySQL CPU, Slow Query 건수·지연(초) | 실측 지표와 추정 영향/미조회 항목 분리 표기 | `az vm resize` / `az mysql` / `CREATE INDEX` 제시, 실제 변경 미실행 |
+| **시나리오 2 (Slow Query)** | `kql_slowquery_analyst` · `query-log-analytics` *(스케일·알람 도구 미사용)* | 지문/태그별 실행 횟수, 평균·P95·최대 지연(초), 평균 스캔 행 수 | 실측 집계 결과와 미검증 DDL 조건 구분 | `CREATE INDEX` DDL(또는 스키마 확인용 템플릿) 제시, DB 변경 미실행 |
+| **시나리오 3 (Scale 권고)** | `capacity_scale_advisor` · `query-log-analytics` · `analyze-server-scaling` | 고부하 VM vs 유휴 VM CPU P95, MySQL CPU, 표본 수·수집 구간 | 실측 CPU 구간(단기 표본 여부 포함)과 30일 PAYG 비용 추정 구분 | `az vm resize` / `az mysql flexible-server update` 제시, 실제 변경 미실행 |
+
+#### 실측 데이터가 비어 있을 때의 현장 보강 (시딩 · 폴백) 가이드
+
+실습 대상 환경에 아직 충분한 부하나 로그가 쌓이지 않아 `0건`으로 조회되는 경우, 아래 방법으로 단기 데이터를 보강하거나 대체 테이블로 폴백해 실습을 이어갑니다.
+
+| 시나리오 | 데이터 부재 상황 | 현장 보강(시딩) 또는 폴백 절차 |
+|---|---|---|
+| **시나리오 1 (Alert RCA)** | 발화된 알람이 `0건`인 경우 | 테스트용 경보 규칙 임계치를 임시로 낮추거나(예: CPU > `1%`) `demo-lab/scripts/load_generator.py`로 단기 부하를 발생시켜 발화를 확인한 뒤, 실습 종료 후 임계치를 원복합니다. |
+| **시나리오 2 (Slow Query)** | `MySqlSlowLogs`가 `0건`인 경우 | ① MySQL 서버 파라미터(`slow_query_log=ON`, `long_query_time=1`)와 Diagnostic Settings(`MySqlSlowLogs`)를 활성화한 뒤 `SELECT SLEEP(2);` 등 테스트 쿼리를 실행합니다(3~5분 후 LAW 반영).<br>② MySQL이 아닌 다른 DB·애플리케이션 환경이라면 `AzureDiagnostics`, `AppRequests`, `AppDependencies` 테이블로 KQL을 전환해 실습합니다. |
+| **시나리오 3 (Scale 권고)** | VM `Perf`가 `0건`이거나 부하 대비가 약한 경우 | ① AMA/DCR이 연결되지 않은 환경이라면 기본 플랫폼 메트릭(`AzureMetrics` 또는 `az monitor metrics list`의 `Percentage CPU`)으로 폴백 조회합니다.<br>② 고부하 vs 유휴 대비가 필요하면 테스트 VM에 3~5분간 단기 CPU 부하를 생성한 뒤 P95 차이를 확인합니다. |
 
 ### Instruction 수정 및 Before / After 비교
 
